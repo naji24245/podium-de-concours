@@ -10,3 +10,7 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Pile Supabase locale (scripts/supabase-local.sh)
+/.supabase-local/
+/.next-supabase/
