@@ -1,19 +1,48 @@
 ---
 name: podium-frontend
-description: Règles frontend du projet Podium de concours. À utiliser pour toute page ou composant de l'interface (classement, podium, gestion des équipes).
+description: Règles frontend du projet Podium de concours. À utiliser pour toute page ou composant de l'interface (classement, podium, fiches d'équipe, gestion des équipes, déclaration d'accessibilité).
 ---
 
 # Contexte
-Défi BDE Miage Paris Cité : gamification avec classement en temps réel.
-Stack : Next.js (App Router) + TypeScript + Supabase (Realtime).
+Défi BDE Miage Paris Cité (Nuit de l'Info) : gamification avec classement en temps réel.
+Stack : Next.js 16 (App Router) + React 19 + TypeScript strict + Tailwind CSS 4 + Supabase (lecture anon + Realtime).
+Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.2 AA.
 
-# Règles
-- Interface en français.
-- Accessibilité WCAG 2.2 AA obligatoire :
-  - HTML sémantique ; le classement est un vrai <table> avec <th scope>.
-  - Une zone aria-live=polite annonce les changements de rang.
-  - Navigation complète au clavier, focus toujours visible.
-  - Contraste ≥ 4.5:1 ; ne jamais transmettre une info par la couleur seule.
-  - Respecter prefers-reduced-motion pour les animations du podium.
-- Ne jamais modifier le schéma Supabase (c'est le rôle du backend) : demander d'abord.
-- Après chaque page, la tester avec agent-browser.
+# Architecture (à respecter)
+- `frontend/` est la seule application livrée. Ne jamais modifier `backend/`.
+  Un besoin côté base va dans `frontend/BACKEND_REQUESTS.md` (SQL proposé et raison), avec un contournement côté frontend.
+- Données : passer par `reader` / `writer` de `src/lib/data` (Supabase ou mode démo). Pas d'appel Supabase direct dans les pages.
+- Le mode démo (`src/lib/data/demo/`) doit garder les mêmes règles que la base : journal append-only, meilleur score, idempotence, gel, équipe inactive, défi fermé.
+- Le rang affiché est TOUJOURS celui de la vue `leaderboard` (points, puis défis terminés, puis ancienneté du score). Pas de notion d'« ex æquo ».
+- Écritures : uniquement par les Server Actions de `src/app/admin/actions.ts`, avec la session admin vérifiée. `service_role` reste confiné à `src/lib/supabase/service.ts` (`server-only`).
+- Une clé d'idempotence par formulaire affiché, renouvelée seulement après un succès.
+
+# Règles d'interface
+- Interface en français. Typographie : Atkinson Hyperlegible Next (texte), Barlow Condensed (titres et chiffres).
+- Couleurs : uniquement les jetons de `src/app/globals.css`. Toute nouvelle paire texte/fond s'ajoute à `scripts/check-contrast.mjs`.
+- Identité « tableau d'affichage » : un seul élément spectaculaire (le panneau du podium) ; le reste reste sobre.
+
+# Accessibilité WCAG 2.2 AA (obligatoire)
+- HTML sémantique, un seul `h1` par page, zones header/nav/main/footer, lien « Aller au contenu ».
+- Tableaux de données : vrai `<table>`, `<caption>`, `<th scope>`, nom de l'équipe en en-tête de ligne, zone défilable `role="region"` + `tabIndex={0}` + nom (et `position: relative` pour les textes `.sr-only`).
+- Jamais d'information par la seule couleur ou icône : flèches ▲▼ avec texte, statuts écrits, pourcentages écrits.
+- Éléments décoratifs (`aria-hidden`) : avatars en initiales, chiffres à palettes (avec texte masqué « N points »), pictogrammes.
+- Temps réel :
+  - une seule région `aria-live="polite"` sur le classement, annonces regroupées (au plus 1 toutes les 5 s) et désactivables ;
+  - `role="status"` uniquement pour l'état de connexion ;
+  - bouton de pause du direct (WCAG 2.2.2).
+- Animations désactivées avec `prefers-reduced-motion` ; pas de clignotement ; confettis < 2 s.
+- Clavier : tout est atteignable, focus visible (contour 3 px), ordre du DOM = ordre logique (le podium suit le rang dans le DOM).
+- Cibles ≥ 24 × 24 px (44 px pour les boutons et liens de navigation).
+- Formulaires :
+  - `<label>` visible, aide et erreur reliées par `aria-describedby`, `aria-invalid` ;
+  - validation serveur (`noValidate`), récapitulatif d'erreurs avec liens, focus sur la première erreur ;
+  - succès en `role="status"`, focalisé ;
+  - confirmation des suppressions dans un `<dialog>` natif, focus sur « Annuler ».
+- 320 px sans défilement horizontal de la page, zoom 200 % sans perte.
+
+# Vérifications avant chaque commit
+- `npm run lint`, `npm run typecheck`, `npm run check:contrast`, `npm run build`.
+- `npm run test:e2e` (Playwright + axe : zéro violation wcag2a/wcag2aa/wcag21a/wcag21aa/wcag22aa, clair et sombre). Ajouter un test axe pour toute nouvelle page.
+- Tester chaque nouvelle page avec agent-browser : clavier, thème sombre, mobile (375 px et 320 px).
+- Commits en conventional commits, en français.
