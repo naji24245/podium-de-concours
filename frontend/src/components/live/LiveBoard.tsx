@@ -55,7 +55,8 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
   );
   useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
-  const { snapshot, status, error, refresh } = useLiveSnapshot(initial, onChanges);
+  const [paused, setPaused] = useState(false);
+  const { snapshot, status, error, refresh } = useLiveSnapshot(initial, onChanges, paused);
   const { competition } = snapshot;
 
   const toggleAnnouncements = (on: boolean) => {
@@ -81,6 +82,8 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
           updatedAt={snapshot.generatedAt}
           announcementsOn={announcementsOn}
           onToggleAnnouncements={toggleAnnouncements}
+          paused={paused}
+          onTogglePause={() => setPaused((p) => !p)}
         />
       </div>
 

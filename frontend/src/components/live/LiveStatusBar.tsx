@@ -16,16 +16,18 @@ interface Props {
   updatedAt: string;
   announcementsOn: boolean;
   onToggleAnnouncements: (on: boolean) => void;
+  paused: boolean;
+  onTogglePause: () => void;
 }
 
-export function LiveStatusBar({ status, updatedAt, announcementsOn, onToggleAnnouncements }: Props) {
-  const dot = status === "live" ? "live-dot--live" : status === "demo" ? "live-dot--demo" : "";
+export function LiveStatusBar({ status, updatedAt, announcementsOn, onToggleAnnouncements, paused, onTogglePause }: Props) {
+  const dot = paused ? "" : status === "live" ? "live-dot--live" : status === "demo" ? "live-dot--demo" : "";
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
       {/* role="status" : seul l'état de connexion est annoncé, pas l'heure qui change à chaque relecture */}
       <p role="status" className="m-0 inline-flex items-center gap-2 font-bold">
         <span className={`live-dot ${dot}`} aria-hidden="true" />
-        {LABEL[status]}
+        {paused ? "Direct en pause : le classement ne bouge plus" : LABEL[status]}
       </p>
       <p className="m-0 text-muted">
         Mis à jour à{" "}
@@ -33,6 +35,9 @@ export function LiveStatusBar({ status, updatedAt, announcementsOn, onToggleAnno
           {formatTime(updatedAt)}
         </time>
       </p>
+      <button type="button" className="btn btn--ghost" onClick={onTogglePause}>
+        {paused ? "Reprendre le direct" : "Mettre le direct en pause"}
+      </button>
       <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2">
         <input
           type="checkbox"

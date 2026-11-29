@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { accessibilityContact } from "@/lib/env";
+
+export const metadata: Metadata = { title: "Déclaration d'accessibilité" };
+
+export default function AccessibilityPage() {
+  return (
+    <article className="max-w-[72ch]">
+      <h1>Déclaration d&apos;accessibilité</h1>
+      <p>
+        L&apos;équipe du Podium de concours s&apos;engage à rendre son service accessible à toutes et à tous,
+        conformément aux Règles pour l&apos;accessibilité des contenus web (<span lang="en">WCAG</span>) 2.2, niveau AA, et
+        au référentiel général d&apos;amélioration de l&apos;accessibilité (RGAA) 4.1.
+      </p>
+      <p>Cette déclaration s&apos;applique à l&apos;ensemble du site : classement en direct, fiches d&apos;équipe et gestion des équipes.</p>
+
+      <h2>État de conformité</h2>
+      <p>
+        Le site est <strong>partiellement conforme</strong> aux WCAG 2.2 niveau AA. Aucune page ne présente d&apos;erreur
+        aux tests automatisés et les tests manuels n&apos;ont pas relevé de blocage. En revanche, aucun audit complet n&apos;a
+        encore été mené par un organisme indépendant : il faudrait cet audit pour pouvoir déclarer le site « totalement
+        conforme ».
+      </p>
+
+      <h2>Mesures prises</h2>
+      <h3>Structure et navigation</h3>
+      <ul>
+        <li>
+          Langue de la page déclarée (<code>lang=&quot;fr&quot;</code>), titres hiérarchisés, zones de page balisées (en-tête,
+          navigation, contenu principal, pied de page).
+        </li>
+        <li>Lien « Aller au contenu » en tête de page, page courante signalée dans la navigation.</li>
+        <li>Tout le site s&apos;utilise au clavier, avec un indicateur de focus épais et contrasté dans les deux thèmes.</li>
+        <li>Zones cliquables d&apos;au moins 44 × 44 pixels pour les boutons et les liens de navigation.</li>
+      </ul>
+      <h3>Classement en direct</h3>
+      <ul>
+        <li>
+          Le classement est un vrai tableau : légende, en-têtes de colonnes et de lignes (le nom de l&apos;équipe). La règle
+          de départage est rattachée au tableau.
+        </li>
+        <li>
+          Les changements importants (nouveau leader, entrée dans le top 3) sont annoncés aux lecteurs d&apos;écran dans une
+          zone polie. Les annonces sont regroupées, au plus une toutes les 5 secondes, et une case à cocher permet de les
+          couper.
+        </li>
+        <li>
+          Un bouton « Mettre le direct en pause » fige le classement le temps de le lire (critère 2.2.2), et l&apos;état de
+          la connexion en direct est écrit en toutes lettres.
+        </li>
+        <li>
+          Aucune information ne passe par la seule couleur : les variations de rang ont une flèche et un texte (« +2 », «
+          Stable »), les médailles ont un nom, les pourcentages sont écrits.
+        </li>
+        <li>
+          Animations du podium, bascule des chiffres et confettis désactivés lorsque le système demande de réduire les
+          animations. Les confettis ne clignotent pas et durent moins de 2 secondes.
+        </li>
+      </ul>
+      <h3>Lisibilité</h3>
+      <ul>
+        <li>
+          Police Atkinson Hyperlegible, conçue par le Braille Institute pour les personnes malvoyantes ; texte de 17 pixels
+          par défaut.
+        </li>
+        <li>
+          Contrastes vérifiés automatiquement à chaque modification : au moins 4,5:1 pour le texte et 3:1 pour les
+          composants, en thème clair comme en thème sombre. Le thème suit le réglage du système et peut être changé.
+        </li>
+        <li>Affichage sans perte d&apos;information jusqu&apos;à 320 pixels de large et avec un zoom à 200 %.</li>
+        <li>Les avatars sont des initiales décoratives, masquées aux technologies d&apos;assistance : le nom est toujours écrit.</li>
+      </ul>
+      <h3>Formulaires de gestion</h3>
+      <ul>
+        <li>Chaque champ a une étiquette visible ; aides et erreurs sont reliées au champ.</li>
+        <li>
+          En cas d&apos;erreur, un récapitulatif liste les problèmes avec des liens vers les champs, et le focus est placé
+          sur le premier champ à corriger. Les messages expliquent comment corriger.
+        </li>
+        <li>La suppression d&apos;une équipe demande une confirmation dans une boîte de dialogue accessible au clavier.</li>
+        <li>Pas de limite de temps pour remplir un formulaire. La session d&apos;administration dure 8 heures.</li>
+      </ul>
+
+      <h2>Limites connues</h2>
+      <ul>
+        <li>
+          Sur petit écran, les tableaux défilent horizontalement : la zone de défilement est atteignable au clavier et
+          nommée. Les tableaux de données sont une exception admise au critère 1.4.10.
+        </li>
+        <li>
+          Les annonces vocales ne couvrent que les changements importants. Les autres mouvements du classement se lisent
+          dans le tableau et dans le fil d&apos;activité.
+        </li>
+        <li>
+          La couleur choisie pour une équipe n&apos;est pas contrôlée. Elle ne sert qu&apos;au fond de l&apos;avatar, dont le texte
+          s&apos;adapte automatiquement (blanc ou bleu nuit) pour rester lisible.
+        </li>
+        <li>Pas encore de test complet avec les lecteurs d&apos;écran NVDA, JAWS et VoiceOver.</li>
+      </ul>
+
+      <h2>Comment nous avons testé</h2>
+      <ul>
+        <li>
+          Tests automatisés axe-core (règles WCAG 2.0, 2.1 et 2.2, niveaux A et AA) sur chaque page, dans Chromium,
+          avec Playwright.
+        </li>
+        <li>Parcours au clavier de chaque page, en thème clair et sombre, à 375 et 1 280 pixels de large.</li>
+        <li>Vérification de l&apos;arbre d&apos;accessibilité exposé par le navigateur.</li>
+      </ul>
+
+      <h2>Signaler un problème</h2>
+      <p>
+        Si vous ne pouvez pas accéder à un contenu ou à une fonctionnalité, écrivez-nous à{" "}
+        <a href={`mailto:${accessibilityContact}`}>{accessibilityContact}</a>. Nous vous proposerons une alternative et
+        corrigerons le problème.
+      </p>
+      <p>
+        Si notre réponse ne vous satisfait pas, vous pouvez saisir le{" "}
+        <a href="https://formulaire.defenseurdesdroits.fr/">Défenseur des droits</a>.
+      </p>
+
+      <p className="text-sm text-muted">Déclaration établie le 29 novembre 2026.</p>
+      <p>
+        <Link href="/">Revenir au classement</Link>
+      </p>
+    </article>
+  );
+}

@@ -43,20 +43,29 @@ export function diffSnapshots(prev: LiveSnapshot, next: LiveSnapshot): LiveChang
   return { newLeader, enteredTop3, updatedTeamIds };
 }
 
-export function useLiveSnapshot(initial: LiveSnapshot, onChanges?: (changes: LiveChanges) => void) {
+export function useLiveSnapshot(initial: LiveSnapshot, onChanges?: (changes: LiveChanges) => void, paused = false) {
   const [snapshot, setSnapshot] = useState(initial);
   const [status, setStatus] = useState<LiveStatus>(isDemoMode ? "demo" : "connecting");
   const [error, setError] = useState<string | null>(null);
   const current = useRef(initial);
   const seq = useRef(0);
   const onChangesRef = useRef(onChanges);
+  const pausedRef = useRef(paused);
+  const refreshRef = useRef<(() => Promise<void>) | null>(null);
   useEffect(() => {
     onChangesRef.current = onChanges;
   }, [onChanges]);
+  // Pause (WCAG 2.2.2) : plus aucune mise à jour affichée ; à la reprise, relecture immédiate.
+  useEffect(() => {
+    const wasPaused = pausedRef.current;
+    pausedRef.current = paused;
+    if (wasPaused && !paused) void refreshRef.current?.();
+  }, [paused]);
 
   const competitionId = initial.competition.id;
 
   const refresh = useCallback(async () => {
+    if (pausedRef.current) return;
     const mine = ++seq.current;
     try {
       const res = await fetch(`/api/live/${competitionId}`, { cache: "no-store" });
@@ -72,6 +81,9 @@ export function useLiveSnapshot(initial: LiveSnapshot, onChanges?: (changes: Liv
       if (mine === seq.current) setError("Impossible d'actualiser le classement.");
     }
   }, [competitionId]);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
 
   // Mode démo : relecture périodique.
   useEffect(() => {
