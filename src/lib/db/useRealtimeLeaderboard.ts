@@ -23,11 +23,15 @@ export interface UseRealtimeLeaderboardOptions {
   initialRows?: LeaderboardRow[];
   /** Anti-rebond des rafraîchissements, en ms (défaut 250). */
   debounceMs?: number;
+  /** Rafraîchissement de secours tant que le temps réel n'est pas connecté, en ms (défaut 15 000 ; 0 = désactivé). */
+  fallbackPollMs?: number;
 }
 
 export interface UseRealtimeLeaderboardResult {
   rows: LeaderboardRow[];
+  /** État de la connexion temps réel (indépendant de la fraîcheur des données). */
   status: RealtimeStatus;
+  /** Échec de la dernière lecture du classement (null si elle a réussi). */
   error: Error | null;
   lastUpdatedAt: Date | null;
   /** Texte à annoncer aux lecteurs d'écran (vide si rien n'a changé). */
@@ -54,7 +58,7 @@ function describeRankChanges(prev: LeaderboardRow[], next: LeaderboardRow[]): st
 
 export function useRealtimeLeaderboard(
   competitionId: string,
-  { client, initialRows, debounceMs = 250 }: UseRealtimeLeaderboardOptions = {},
+  { client, initialRows, debounceMs = 250, fallbackPollMs = 15_000 }: UseRealtimeLeaderboardOptions = {},
 ): UseRealtimeLeaderboardResult {
   const [rows, setRows] = useState<LeaderboardRow[]>(initialRows ?? []);
   const [status, setStatus] = useState<RealtimeStatus>("connecting");
@@ -100,13 +104,13 @@ export function useRealtimeLeaderboard(
         { event: "*", schema: "public", table: "team_scores", filter: `competition_id=eq.${competitionId}` },
         schedule,
       )
-      .subscribe((state, err) => {
+      .subscribe((state) => {
         if (state === "SUBSCRIBED") {
           setStatus("live");
           schedule(); // resynchronise après une (re)connexion : des événements ont pu être manqués
         } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
-          setStatus("reconnecting"); // supabase-js retente automatiquement
-          if (err) setError(err);
+          // supabase-js retente automatiquement ; le rafraîchissement de secours prend le relais.
+          setStatus("reconnecting");
         } else if (state === "CLOSED") {
           setStatus("error");
         }
@@ -126,6 +130,15 @@ export function useRealtimeLeaderboard(
       void db.removeChannel(channel);
     };
   }, [client, competitionId, debounceMs, refresh]);
+
+  // Secours : sans temps réel, on relit périodiquement (onglet visible uniquement).
+  useEffect(() => {
+    if (status === "live" || fallbackPollMs <= 0) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, fallbackPollMs);
+    return () => clearInterval(id);
+  }, [status, fallbackPollMs, refresh]);
 
   return { rows, status, error, lastUpdatedAt, announcement, refresh };
 }

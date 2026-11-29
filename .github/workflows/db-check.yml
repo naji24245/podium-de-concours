@@ -48,3 +48,12 @@ jobs:
 
       - name: Migrations, seed et vérifications
         run: npm run db:check
+
+      # Les pages sont rendues à la demande : le build ne contacte pas Supabase,
+      # des valeurs factices suffisent pour vérifier la compilation.
+      - name: Build Next.js
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-build-only

@@ -6,9 +6,24 @@ import type { Tables } from "@/types/database";
 import type { PodiumClient } from "./client";
 import { toPodiumError } from "./errors";
 
+export type Competition = Tables<"competitions">;
 export type LeaderboardRow = Tables<"leaderboard">;
 export type ProgressCell = Tables<"progress_matrix">;
 export type ActivityItem = Tables<"activity_feed">;
+
+/** Compétitions, de la plus récente à la plus ancienne. */
+export async function listCompetitions(client: PodiumClient): Promise<Competition[]> {
+  const { data, error } = await client.from("competitions").select("*").order("starts_at", { ascending: false });
+  if (error) throw toPodiumError(error);
+  return data;
+}
+
+/** Compétition par slug, ou null si elle n'existe pas. */
+export async function getCompetitionBySlug(client: PodiumClient, slug: string): Promise<Competition | null> {
+  const { data, error } = await client.from("competitions").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw toPodiumError(error);
+  return data;
+}
 
 /** Classement : équipes classées d'abord (rang croissant), puis non classées. */
 export async function getLeaderboard(client: PodiumClient, competitionId: string): Promise<LeaderboardRow[]> {

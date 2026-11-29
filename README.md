@@ -7,6 +7,32 @@ classement mis à jour en temps réel, dans le respect de WCAG 2.2 AA.
 
 Stack : PostgreSQL 16 (Supabase) · supabase-js · Next.js (App Router) · TypeScript.
 
+## Application
+
+```bash
+npm run dev      # http://localhost:3000 (nécessite .env.local)
+npm run build && npm start
+```
+
+| Route | Contenu |
+|---|---|
+| `/` | Liste des compétitions. |
+| `/classement/<slug>` | Classement en temps réel (ex. `/classement/nuit-info-podium` avec le seed). |
+
+La page de classement est rendue côté serveur avec les données à jour, puis le composant
+client `LiveLeaderboard` prend le relais avec `useRealtimeLeaderboard`. Si le temps réel est
+indisponible, le statut passe à « Hors direct · actualisation automatique » et un
+rafraîchissement de secours a lieu toutes les 15 s.
+
+Accessibilité (WCAG 2.2 AA) :
+- `lang="fr"` et lien d'évitement.
+- Vrai `<table>` avec `caption`, des en-têtes de colonne et des en-têtes de ligne (le nom de l'équipe).
+- Changements de rang annoncés via `aria-live="polite"`.
+- Statut exprimé par du texte, pas seulement par la couleur.
+- Focus visible, contrastes vérifiés en mode clair et en mode sombre.
+- Mise en page compacte jusqu'à 320 px et `prefers-reduced-motion` respecté.
+- Avatars avec le texte alternatif de la base, remplacés par des initiales décoratives si l'image est indisponible.
+
 ## Base de données
 
 ### Installation
