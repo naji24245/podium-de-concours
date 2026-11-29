@@ -3,7 +3,7 @@
  * Ils ne rapportent aucun point (à la différence des badges officiels attribués par le
  * jury, qui vivent en base). Règles documentées dans frontend/DESIGN.md.
  */
-import { rankTeams } from "./ranking";
+import { displayRanks, rankTeams } from "./ranking";
 import type { CompetitionData } from "./types";
 
 export type AchievementId = "coup-d-envoi" | "serie-de-3" | "remontada" | "completiste";
@@ -61,7 +61,7 @@ export function computeAchievements(data: CompetitionData, now: number): Map<str
     s.points += e.points;
     s.last = e.createdAt;
     const at = Date.parse(e.createdAt);
-    const ranks = rankTeams(
+    const raw = rankTeams(
       data.teams.map((t) => ({
         teamId: t.id,
         status: status.get(t.id) ?? "inactive",
@@ -70,6 +70,7 @@ export function computeAchievements(data: CompetitionData, now: number): Map<str
         lastPointsAt: state.get(t.id)!.last,
       })),
     );
+    const ranks = displayRanks(raw, new Set([...state].filter(([, v]) => v.last !== null).map(([id]) => id)));
     for (const [teamId, rank] of ranks) {
       if (rank == null || state.get(teamId)!.last === null) continue; // pas encore de points : pas de « pire rang »
       const w = worst.get(teamId);

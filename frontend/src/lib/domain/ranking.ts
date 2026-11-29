@@ -39,6 +39,21 @@ export function rankTeams(entries: RankInput[]): Map<string, number | null> {
   return ranks;
 }
 
+/**
+ * Rang affiché : on garde l'ordre (et les égalités éventuelles) de la vue, mais on
+ * renumérote avec RANK() parmi les seules équipes affichées au classement. Sans cela,
+ * une équipe à total négatif, classée par la base derrière les équipes encore à 0
+ * (mises à part dans « En attente de premiers points »), ferait sauter des numéros.
+ * rang affiché = 1 + nombre d'équipes affichées strictement devant.
+ */
+export function displayRanks(ranks: Map<string, number | null>, shown: Set<string>): Map<string, number | null> {
+  const kept = [...ranks].filter(([id, r]) => shown.has(id) && r !== null) as [string, number][];
+  const result = new Map<string, number | null>();
+  for (const [id] of ranks) result.set(id, null);
+  for (const [id, r] of kept) result.set(id, 1 + kept.filter(([, other]) => other < r).length);
+  return result;
+}
+
 /** État du classement à l'instant `at`, reconstitué depuis le journal et les dates de complétion. */
 export function rankAt(teams: Team[], events: ScoreEvent[], progress: ProgressCell[], at: number): Map<string, number | null> {
   const totals = new Map<string, { points: number; last: string | null }>();
@@ -55,7 +70,7 @@ export function rankAt(teams: Team[], events: ScoreEvent[], progress: ProgressCe
       completed.set(p.teamId, (completed.get(p.teamId) ?? 0) + 1);
     }
   }
-  return rankTeams(
+  const ranks = rankTeams(
     teams.map((t) => ({
       teamId: t.id,
       status: t.status,
@@ -64,6 +79,8 @@ export function rankAt(teams: Team[], events: ScoreEvent[], progress: ProgressCe
       lastPointsAt: totals.get(t.id)?.last ?? null,
     })),
   );
+  // Comme à l'écran : seules les équipes ayant déjà un événement sont classées.
+  return displayRanks(ranks, new Set(totals.keys()));
 }
 
 /** Fenêtre de comparaison des flèches ▲▼. */

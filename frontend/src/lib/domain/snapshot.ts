@@ -3,7 +3,7 @@
  * navigateur (rendu initial puis /api/live/[competitionId]).
  */
 import { computeAchievements, type AchievementId } from "./achievements";
-import { rankDeltas } from "./ranking";
+import { displayRanks, rankDeltas } from "./ranking";
 import type { CompetitionData, Competition, LeaderboardEntry, ScoreKind } from "./types";
 
 export interface LiveRow extends LeaderboardEntry {
@@ -57,14 +57,19 @@ export function buildSnapshot(data: CompetitionData, now = Date.now()): LiveSnap
   });
 
   const isWaiting = (r: LiveRow) => r.rank === null || r.lastPointsAt === null;
+  // Rangs consécutifs parmi les équipes affichées (ordre de la vue conservé).
+  const shown = displayRanks(new Map(rows.map((r) => [r.teamId, r.rank])), new Set(rows.filter((r) => !isWaiting(r)).map((r) => r.teamId)));
   const feed = toFeedItems(data, [...data.events].sort((a, b) => b.id - a.id).slice(0, FEED_LIMIT));
 
   return {
     competition: data.competition,
     generatedAt: new Date(now).toISOString(),
     challengeCount: n,
-    ranked: rows.filter((r) => !isWaiting(r)),
-    waiting: rows.filter(isWaiting).sort((a, b) => a.name.localeCompare(b.name, "fr")),
+    ranked: rows.filter((r) => !isWaiting(r)).map((r) => ({ ...r, rank: shown.get(r.teamId) ?? null })),
+    waiting: rows
+      .filter(isWaiting)
+      .map((r) => ({ ...r, rank: null }))
+      .sort((a, b) => a.name.localeCompare(b.name, "fr")),
     feed,
   };
 }

@@ -18,7 +18,7 @@ Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.
 - Une clé d'idempotence par formulaire affiché, renouvelée seulement après un succès.
 
 # Règles d'interface
-- Interface en français. Typographie : Atkinson Hyperlegible Next (texte), Barlow Condensed (titres et chiffres).
+- Interface en français. Typographie : Atkinson Hyperlegible (texte), Barlow Condensed (titres et chiffres).
 - Couleurs : uniquement les jetons de `src/app/globals.css`. Toute nouvelle paire texte/fond s'ajoute à `scripts/check-contrast.mjs`.
 - Identité « tableau d'affichage » : un seul élément spectaculaire (le panneau du podium) ; le reste reste sobre.
 

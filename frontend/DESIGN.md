@@ -31,7 +31,8 @@ Concept : **le tableau des départs de nuit**. Le podium et les scores sont affi
 | Or / argent / bronze | `#E8B23A` / `#C3CCDA` / `#D48B57` | identiques |
 
 - **Typographie.**
-  - Atkinson Hyperlegible Next pour le texte. Elle a été dessinée par le Braille Institute pour distinguer les caractères ambigus (I/l/1, O/0).
+  - Atkinson Hyperlegible pour le texte. Elle a été dessinée par le Braille Institute pour distinguer les caractères ambigus (I/l/1, O/0).
+  - Version d'origine (400 et 700) plutôt que « Next » : Next.js n'a de métriques que pour l'originale, ce qui lui permet de générer une police de secours ajustée. Résultat : pas d'avertissement au build et pas de décalage de mise en page au chargement.
   - Barlow Condensed pour les titres et les chiffres. Ses chiffres étroits et tabulaires sont ceux d'un panneau d'affichage.
   - Corps de 17 px, échelle d'environ 1,25.
 - **Principe de retenue.** Le seul élément spectaculaire est le panneau du podium. Le reste (tableau, fil, formulaires) est sobre, aligné à gauche, sans cartes décoratives.
@@ -56,6 +57,7 @@ Concept : **le tableau des départs de nuit**. Le podium et les scores sont affi
 | # | Décision | Justification |
 |---|---|---|
 | C1 | Une équipe est « En attente de premiers points » si elle n'est pas active **ou** si elle n'a encore aucun événement de points. Les autres sont au tableau, avec le rang de la base. | Au démarrage, toutes les équipes sont à 0 et `RANK()` les mettrait toutes 1res. En les écartant, le tableau ne montre que des rangs distincts et utiles, sans réintroduire d'« ex æquo ». |
+| C1 bis | Le rang **affiché** garde l'ordre (et les égalités éventuelles) de la vue, mais il est renuméroté avec `RANK()` parmi les seules équipes affichées : 1 + nombre d'équipes affichées strictement devant (`displayRanks`, `src/lib/domain/ranking.ts`). La même règle sert aux variations ▲▼ et à « Remontada ». | La base classe les équipes encore à 0 (mises à part) devant une équipe au total négatif. Sans renumérotation, le tableau sautait des numéros (1 à 6, puis 9). L'ordre officiel n'est pas modifié, seule la numérotation se resserre. |
 | C2 | Les flèches ▲▼ comparent le rang actuel au rang d'**il y a une heure**, recalculé à partir du journal (`rankAt`, même tri que la vue). « Nouvelle » : l'équipe n'avait aucun point à ce moment. « — » : la compétition a moins d'une heure d'historique. | Une variation calculée depuis le chargement de la page se remettrait à zéro à chaque rafraîchissement. L'heure est l'unité naturelle d'une nuit de code. |
 | C3 | La variation s'affiche en texte visible (« ▲ +2 », « = Stable ») et sous forme de phrase pour les lecteurs d'écran (« Gagne 2 places »). La flèche est masquée. | WCAG 1.4.1 : l'information ne passe pas par la seule couleur ou la seule icône. |
 | C4 | Avancement d'une équipe = moyenne des pourcentages sur **tous** les défis, ouverts ou non. | La barre se lit « part du concours accomplie » et ne recule pas quand un défi ouvre. |

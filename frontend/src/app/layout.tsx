@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Barlow_Condensed } from "next/font/google";
+import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -7,7 +7,9 @@ import { isDemoMode } from "@/lib/env";
 import "./globals.css";
 
 // Atkinson Hyperlegible : dessinée par le Braille Institute pour les personnes malvoyantes.
-const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// Version d'origine (et non « Next ») : Next.js connaît ses métriques et génère une police de
+// secours ajustée, donc pas de décalage de mise en page au chargement.
+const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-body", display: "swap" });
 // Barlow Condensed : chiffres étroits et tabulaires, inspirés des panneaux d'affichage.
 const display = Barlow_Condensed({
   subsets: ["latin"],
