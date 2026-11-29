@@ -1,17 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AchievementChips, AchievementRules } from "@/components/AchievementChips";
+import { achievementDef } from "@/lib/domain/achievements";
 import { formatDate, formatPoints, ordinal } from "@/lib/domain/format";
 import type { LiveSnapshot } from "@/lib/domain/snapshot";
 import { useAnnouncer } from "@/lib/live/useAnnouncer";
 import { useLiveSnapshot, type LiveChanges } from "@/lib/live/useLiveSnapshot";
 import { ActivityFeed } from "./ActivityFeed";
+import { Celebration } from "./Celebration";
 import { LeaderboardTable } from "./LeaderboardTable";
 import { LiveStatusBar } from "./LiveStatusBar";
 import { Podium } from "./Podium";
 import { WaitingTeams } from "./WaitingTeams";
 
 const HIGHLIGHT_MS = 2_500;
+const CELEBRATION_MS = 4_000;
 const ANNOUNCE_KEY = "podium-annonces";
 
 function readAnnouncePref(): boolean {
@@ -29,7 +33,10 @@ export function changeMessages(changes: LiveChanges): string[] {
     messages.push(`Nouveau leader : ${changes.newLeader.name}, ${formatPoints(changes.newLeader.totalPoints)}.`);
   }
   for (const row of changes.enteredTop3) {
-    messages.push(`${row.name} entre dans le top 3, ${ordinal(row.rank ?? 0)} place.`);
+    messages.push(`L'équipe ${row.name} entre dans le top 3, ${ordinal(row.rank ?? 0)} place.`);
+  }
+  for (const { row, id } of changes.newAchievements) {
+    messages.push(`L'équipe ${row.name} débloque l'exploit « ${achievementDef(id).name} ».`);
   }
   return messages;
 }
@@ -41,6 +48,8 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
   const { text: announcement, announce } = useAnnouncer(announcementsOn);
   const [updated, setUpdated] = useState<ReadonlySet<string>>(new Set());
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [celebration, setCelebration] = useState<{ message: string | null; burst: number }>({ message: null, burst: 0 });
+  const celebrationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const onChanges = useCallback(
     (changes: LiveChanges) => {
@@ -50,10 +59,26 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
         clearTimeout(highlightTimer.current);
         highlightTimer.current = setTimeout(() => setUpdated(new Set()), HIGHLIGHT_MS);
       }
+      const podium = changes.newLeader
+        ? `Nouveau leader : ${changes.newLeader.name} !`
+        : changes.enteredTop3[0]
+          ? `${changes.enteredTop3[0].name} monte sur le podium !`
+          : null;
+      if (podium) {
+        setCelebration((c) => ({ message: podium, burst: c.burst + 1 }));
+        clearTimeout(celebrationTimer.current);
+        celebrationTimer.current = setTimeout(() => setCelebration((c) => ({ ...c, message: null })), CELEBRATION_MS);
+      }
     },
     [announce],
   );
-  useEffect(() => () => clearTimeout(highlightTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(highlightTimer.current);
+      clearTimeout(celebrationTimer.current);
+    },
+    [],
+  );
 
   const [paused, setPaused] = useState(false);
   const { snapshot, status, error, refresh } = useLiveSnapshot(initial, onChanges, paused);
@@ -116,23 +141,30 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
         <Podium rows={snapshot.ranked} animate />
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="grid gap-10">
         <section aria-labelledby="tableau-titre" className="min-w-0">
           <h2 id="tableau-titre" className="mt-0">
             Toutes les équipes
           </h2>
-          <LeaderboardTable rows={snapshot.ranked} challengeCount={snapshot.challengeCount} updated={updated} />
+          <LeaderboardTable
+            rows={snapshot.ranked}
+            challengeCount={snapshot.challengeCount}
+            updated={updated}
+            extraColumn={{ header: "Exploits", cell: (row) => <AchievementChips ids={row.achievements} /> }}
+          />
+          <AchievementRules />
         </section>
         <aside aria-labelledby="fil-titre" className="min-w-0">
           <h2 id="fil-titre" className="mt-0">
             Fil d&apos;activité
           </h2>
           <p className="mt-0 text-sm text-muted">Les {snapshot.feed.length} derniers points attribués, du plus récent au plus ancien.</p>
-          <ActivityFeed items={snapshot.feed} />
+          <ActivityFeed items={snapshot.feed} columns />
         </aside>
       </div>
 
       <WaitingTeams rows={snapshot.waiting} />
+      <Celebration message={celebration.message} burst={celebration.burst} />
     </>
   );
 }

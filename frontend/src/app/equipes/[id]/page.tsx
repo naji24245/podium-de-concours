@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { AchievementIcon } from "@/components/AchievementChips";
 import { ProgressMeter } from "@/components/ProgressMeter";
 import { RankDelta } from "@/components/RankDelta";
 import { TeamAvatar } from "@/components/TeamAvatar";
@@ -17,6 +18,7 @@ import {
   PROGRESS_STATUS_LABEL,
   TEAM_STATUS_LABEL,
 } from "@/lib/domain/format";
+import { ACHIEVEMENTS } from "@/lib/domain/achievements";
 import { buildSnapshot, toFeedItems } from "@/lib/domain/snapshot";
 
 export const dynamic = "force-dynamic";
@@ -175,6 +177,35 @@ export default async function TeamPage({ params }: Props) {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section aria-labelledby="exploits-titre">
+            <h2 id="exploits-titre">Exploits</h2>
+            <p className="text-sm text-muted">
+              Calculés automatiquement à partir du journal des points ; ils ne rapportent pas de points.{" "}
+              {row.achievements.length} sur {ACHIEVEMENTS.length} débloqué{row.achievements.length > 1 ? "s" : ""}.
+            </p>
+            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+              {ACHIEVEMENTS.map((a) => {
+                const unlocked = row.achievements.includes(a.id);
+                return (
+                  <li key={a.id} className={`panel flex gap-3 ${unlocked ? "" : "border-dashed"}`}>
+                    <span
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${unlocked ? "bg-board text-board-amber" : "bg-surface-2 text-muted"}`}
+                    >
+                      <span className="block h-6 w-6">
+                        <AchievementIcon id={a.id} />
+                      </span>
+                    </span>
+                    <span>
+                      <span className="block font-display text-xl font-bold">{a.name}</span>
+                      <span className={`tag mb-1 ${unlocked ? "!border-ink font-bold" : ""}`}>{unlocked ? "Débloqué" : "À débloquer"}</span>
+                      <span className="block text-sm">{a.rule}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
 
           <section aria-labelledby="badges-titre">

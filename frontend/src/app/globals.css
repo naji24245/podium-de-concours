@@ -754,6 +754,16 @@ a:hover {
 .feed > li:first-child {
   border-top: 0;
 }
+@media (min-width: 48rem) {
+  .feed--columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+  .feed--columns > li:nth-child(2) {
+    border-top: 0;
+  }
+}
 .feed time {
   color: var(--muted);
   font-variant-numeric: tabular-nums;

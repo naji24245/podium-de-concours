@@ -18,10 +18,10 @@ export function describeEvent(e: FeedItem): string {
 }
 
 /** Fil d'activité. Pas de région live ici : les changements importants sont annoncés ailleurs, une seule fois. */
-export function ActivityFeed({ items, showTeam = true }: { items: FeedItem[]; showTeam?: boolean }) {
+export function ActivityFeed({ items, showTeam = true, columns = false }: { items: FeedItem[]; showTeam?: boolean; columns?: boolean }) {
   if (items.length === 0) return <p className="text-muted">Aucun point attribué pour le moment.</p>;
   return (
-    <ol className="feed">
+    <ol className={`feed${columns ? " feed--columns" : ""}`}>
       {items.map((e) => (
         <li key={e.id}>
           <time dateTime={e.createdAt}>{formatTime(e.createdAt)}</time>

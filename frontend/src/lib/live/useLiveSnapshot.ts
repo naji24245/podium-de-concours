@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isDemoMode } from "@/lib/env";
+import type { AchievementId } from "@/lib/domain/achievements";
 import type { LiveRow, LiveSnapshot } from "@/lib/domain/snapshot";
 import { getPublicClient } from "@/lib/supabase/public";
 
@@ -22,6 +23,8 @@ export interface LiveChanges {
   enteredTop3: LiveRow[];
   /** Équipes dont le total a changé (surlignage bref). */
   updatedTeamIds: string[];
+  /** Exploits débloqués depuis l'instantané précédent. */
+  newAchievements: { row: LiveRow; id: AchievementId }[];
 }
 
 const DEMO_POLL_MS = 5_000;
@@ -40,7 +43,12 @@ export function diffSnapshots(prev: LiveSnapshot, next: LiveSnapshot): LiveChang
   const updatedTeamIds = [...next.ranked, ...next.waiting]
     .filter((r) => pointsBefore.has(r.teamId) && pointsBefore.get(r.teamId) !== r.totalPoints)
     .map((r) => r.teamId);
-  return { newLeader, enteredTop3, updatedTeamIds };
+  const achievementsBefore = new Map([...prev.ranked, ...prev.waiting].map((r) => [r.teamId, new Set(r.achievements)]));
+  const newAchievements = [...next.ranked, ...next.waiting].flatMap((row) => {
+    const had = achievementsBefore.get(row.teamId);
+    return had ? row.achievements.filter((id) => !had.has(id)).map((id) => ({ row, id })) : [];
+  });
+  return { newLeader, enteredTop3, updatedTeamIds, newAchievements };
 }
 
 export function useLiveSnapshot(initial: LiveSnapshot, onChanges?: (changes: LiveChanges) => void, paused = false) {
