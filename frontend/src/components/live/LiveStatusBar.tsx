@@ -1,0 +1,47 @@
+"use client";
+
+import type { LiveStatus } from "@/lib/live/useLiveSnapshot";
+import { formatTime } from "@/lib/domain/format";
+
+const LABEL: Record<LiveStatus, string> = {
+  connecting: "Connexion au direct…",
+  live: "En direct",
+  reconnecting: "Reconnexion au direct… actualisation automatique toutes les 15 s",
+  offline: "Direct interrompu : actualisation automatique toutes les 15 s",
+  demo: "Démo : actualisation toutes les 5 s",
+};
+
+interface Props {
+  status: LiveStatus;
+  updatedAt: string;
+  announcementsOn: boolean;
+  onToggleAnnouncements: (on: boolean) => void;
+}
+
+export function LiveStatusBar({ status, updatedAt, announcementsOn, onToggleAnnouncements }: Props) {
+  const dot = status === "live" ? "live-dot--live" : status === "demo" ? "live-dot--demo" : "";
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      {/* role="status" : seul l'état de connexion est annoncé, pas l'heure qui change à chaque relecture */}
+      <p role="status" className="m-0 inline-flex items-center gap-2 font-bold">
+        <span className={`live-dot ${dot}`} aria-hidden="true" />
+        {LABEL[status]}
+      </p>
+      <p className="m-0 text-muted">
+        Mis à jour à{" "}
+        <time dateTime={updatedAt} suppressHydrationWarning>
+          {formatTime(updatedAt)}
+        </time>
+      </p>
+      <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          className="h-5 w-5 accent-[var(--ink)]"
+          checked={announcementsOn}
+          onChange={(e) => onToggleAnnouncements(e.target.checked)}
+        />
+        Annoncer les changements aux lecteurs d&apos;écran
+      </label>
+    </div>
+  );
+}

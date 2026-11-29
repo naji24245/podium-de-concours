@@ -104,6 +104,7 @@
   --font-display: var(--font-display-face), "Arial Narrow", sans-serif;
 }
 
+@layer base {
 /* ---------- Base ---------- */
 html {
   background: var(--bg);
@@ -206,6 +207,9 @@ a:hover {
   }
 }
 
+}
+
+@layer components {
 /* ---------- En-tête ---------- */
 .site-header {
   border-bottom: 1px solid var(--line);
@@ -467,15 +471,15 @@ a:hover {
 }
 .podium__place--1 .plinth {
   background: var(--gold);
-  height: 10.5rem;
+  height: 11rem;
 }
 .podium__place--2 .plinth {
   background: var(--silver);
-  height: 7.5rem;
+  height: 8.5rem;
 }
 .podium__place--3 .plinth {
   background: var(--bronze);
-  height: 5.5rem;
+  height: 6.5rem;
 }
 .podium__empty {
   color: var(--board-muted);
@@ -834,6 +838,8 @@ dialog.confirm {
 }
 dialog.confirm::backdrop {
   background: rgb(8 17 40 / 0.6);
+}
+
 }
 
 @media (prefers-reduced-motion: reduce) {
