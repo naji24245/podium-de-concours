@@ -57,25 +57,7 @@ export function buildSnapshot(data: CompetitionData, now = Date.now()): LiveSnap
   });
 
   const isWaiting = (r: LiveRow) => r.rank === null || r.lastPointsAt === null;
-  const teamName = new Map(data.teams.map((t) => [t.id, t.name]));
-  const challengeTitle = new Map(data.challenges.map((c) => [c.id, c.title]));
-  const badgeName = new Map(data.badges.map((b) => [b.id, b.name]));
-
-  const feed = [...data.events]
-    .sort((a, b) => b.id - a.id)
-    .slice(0, FEED_LIMIT)
-    .map((e) => ({
-      id: e.id,
-      createdAt: e.createdAt,
-      kind: e.kind,
-      points: e.points,
-      teamId: e.teamId,
-      teamName: teamName.get(e.teamId) ?? "Équipe supprimée",
-      challengeTitle: e.challengeId ? (challengeTitle.get(e.challengeId) ?? null) : null,
-      badgeName: e.badgeId ? (badgeName.get(e.badgeId) ?? null) : null,
-      reason: e.reason,
-      isReversal: e.reversesEventId !== null,
-    }));
+  const feed = toFeedItems(data, [...data.events].sort((a, b) => b.id - a.id).slice(0, FEED_LIMIT));
 
   return {
     competition: data.competition,
@@ -85,4 +67,23 @@ export function buildSnapshot(data: CompetitionData, now = Date.now()): LiveSnap
     waiting: rows.filter(isWaiting).sort((a, b) => a.name.localeCompare(b.name, "fr")),
     feed,
   };
+}
+
+/** Événements du journal mis en forme pour un fil (ordre conservé). */
+export function toFeedItems(data: CompetitionData, events: CompetitionData["events"]): FeedItem[] {
+  const teamName = new Map(data.teams.map((t) => [t.id, t.name]));
+  const challengeTitle = new Map(data.challenges.map((c) => [c.id, c.title]));
+  const badgeName = new Map(data.badges.map((b) => [b.id, b.name]));
+  return events.map((e) => ({
+    id: e.id,
+    createdAt: e.createdAt,
+    kind: e.kind,
+    points: e.points,
+    teamId: e.teamId,
+    teamName: teamName.get(e.teamId) ?? "Équipe supprimée",
+    challengeTitle: e.challengeId ? (challengeTitle.get(e.challengeId) ?? null) : null,
+    badgeName: e.badgeId ? (badgeName.get(e.badgeId) ?? null) : null,
+    reason: e.reason,
+    isReversal: e.reversesEventId !== null,
+  }));
 }
