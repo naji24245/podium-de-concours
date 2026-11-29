@@ -144,6 +144,33 @@ h3 {
   font-size: 1.3rem;
 }
 
+h1 {
+  margin: 0 0 0.6em;
+}
+h2 {
+  margin: 1.8em 0 0.55em;
+}
+h3 {
+  margin: 1.5em 0 0.45em;
+}
+p {
+  margin: 0 0 1em;
+}
+ul,
+ol {
+  margin: 0 0 1em;
+  padding-left: 1.4rem;
+}
+ul {
+  list-style: disc;
+}
+ol {
+  list-style: decimal;
+}
+:where(ul, ol):not([class]) > li + li {
+  margin-top: 0.35em;
+}
+
 p,
 li {
   max-width: 72ch;
@@ -240,6 +267,9 @@ a:hover {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.nav li {
+  margin: 0;
 }
 .nav a {
   display: inline-flex;
@@ -587,6 +617,8 @@ a:hover {
 
 /* ---------- Tableau de classement ---------- */
 .table-scroll {
+  /* positionné : les textes .sr-only (absolus) restent dans la zone défilable */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 10px;

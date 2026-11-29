@@ -210,7 +210,7 @@ export function RadioGroup({
               name={name}
               value={o.value}
               defaultChecked={current === o.value}
-              className="h-5 w-5 accent-[var(--ink)]"
+              className="h-6 w-6 accent-[var(--ink)]"
               id={i === 0 ? fieldId(formId, name) : undefined}
               data-invalid={error && i === 0 ? "true" : undefined}
             />

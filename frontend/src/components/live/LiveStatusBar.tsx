@@ -41,7 +41,7 @@ export function LiveStatusBar({ status, updatedAt, announcementsOn, onToggleAnno
       <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2">
         <input
           type="checkbox"
-          className="h-5 w-5 accent-[var(--ink)]"
+          className="h-6 w-6 accent-[var(--ink)]"
           checked={announcementsOn}
           onChange={(e) => onToggleAnnouncements(e.target.checked)}
         />
