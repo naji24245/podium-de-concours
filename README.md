@@ -1,5 +1,7 @@
 # Podium de concours — Nuit de l'Info
 
+[![Base de données](https://github.com/naji24245/podium-de-concours/actions/workflows/db-check.yml/badge.svg?branch=main)](https://github.com/naji24245/podium-de-concours/actions/workflows/db-check.yml)
+
 Sous-application de gamification : équipes, membres, défis, progression, badges et
 classement mis à jour en temps réel, dans le respect de WCAG 2.2 AA.
 
