@@ -1,6 +1,8 @@
 # Rapport de livraison — frontend du Podium de concours
 
-Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a pas été modifié.
+Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a reçu qu'une **nouvelle migration** (`20261130120000_frontend_requests.sql`) et ses types générés ; aucune migration existante n'a été modifiée. Le workflow CI a été déplacé à la racine (`.github/workflows/db-check.yml`).
+
+**Mis à jour le 30/11/2026** : mode Supabase validé de bout en bout sur une pile locale, demandes backend appliquées, rangs sans saut, police sans avertissement.
 
 ## Ce qui est fait, page par page
 
@@ -71,13 +73,14 @@ Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a p
 ## Décisions prises (résumé de DESIGN.md)
 
 - **Architecture.**
-  - `frontend/` est la seule app, `backend/` est intouché.
+  - `frontend/` est la seule app. `backend/` : nouvelles migrations uniquement, jamais de modification d'une migration existante.
   - Deux sources de données, dont un mode démo fidèle à la base.
   - Le classement est un instantané calculé côté serveur, servi par `/api/live/[id]` et relu sur notification Realtime.
 - **Rang.**
   - C'est toujours celui de la vue `leaderboard`, sans « ex æquo » (option B).
   - Les équipes sans points ou non actives sont mises à part. Sinon, au démarrage, `RANK()` mettrait tout le monde 1er.
-- **Évolution ▲▼.** Comparaison avec le classement d'il y a 1 h, recalculé depuis le journal avec le même tri que la vue. Elle ne se remet pas à zéro au rechargement.
+- **Évolution ▲▼.** Comparaison avec le classement d'il y a 1 h, fourni par la fonction SQL `leaderboard_at` (même tri que la vue). Elle ne se remet pas à zéro au rechargement.
+- **Numérotation.** L'ordre est celui de la vue, renuméroté avec `RANK()` parmi les équipes affichées : plus de saut (1 à 6 puis 9) quand une équipe passe sous zéro.
 - **Annonces.**
   - Seuls les changements importants sont annoncés, regroupés et désactivables.
   - L'heure de mise à jour n'est pas dans la région de statut, pour ne pas l'annoncer à chaque relecture.
@@ -98,11 +101,14 @@ Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a p
 |---|---|
 | `npm run lint` | ✅ 0 erreur, 0 avertissement |
 | `npm run typecheck` (`tsc --noEmit`, strict + `noUncheckedIndexedAccess`) | ✅ 0 erreur |
-| `npm run build` | ✅ réussi. Un avertissement de Next : pas de métriques de police de secours pour Atkinson Hyperlegible Next, donc risque d'un léger décalage au chargement de la police. |
+| `npm run build` | ✅ réussi, **0 avertissement** (Atkinson Hyperlegible d'origine : police de secours ajustée) |
 | `npm run check:contrast` | ✅ 72/72 paires conformes (36 en clair, 36 en sombre) |
-| `npm run test:e2e` (Playwright 1.65 + axe-core 4.14, Chromium) | ✅ **31/31 tests passent** |
+| `npm run test:e2e` (Playwright 1.65 + axe-core 4.14, Chromium) | ✅ **35/35 tests passent** : 31 en mode démo + 4 en mode Supabase, aucun ignoré |
+| `backend/` `npm run db:check` (Postgres 16 jetable) | ✅ 33/33 vérifications, les 2 migrations appliquées |
+| `backend/` `npm run db:types` | ✅ identique aux types commités (aucune différence) |
+| Clé `service_role` dans les fichiers servis au navigateur | ✅ absente (`.next/static`, `.next-supabase/static`) |
 
-Détail des 31 tests Playwright :
+Détail des 31 tests Playwright du projet « demo » :
 - 18 tests axe, **0 violation** sur `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` et `wcag22aa`. Ils couvrent 9 états de page (classement, fiche équipe, connexion, déclaration, 404, gestion connectée, formulaire en erreur, modification d'équipe…) × 2 thèmes.
 - 1 test de structure : `lang`, titre, un seul `h1`, zones de page.
 - 7 tests clavier :
@@ -112,10 +118,40 @@ Détail des 31 tests Playwright :
   - classement vers fiche équipe ;
   - focus sur la première erreur ;
   - succès focalisé ;
-  - dialogue fermé par Échap qui rend le focus.
+  - dialogue fermé par Échap qui rend le focus, puis focus sur la confirmation de suppression.
 - 5 tests d'affichage : 4 pages à 320 px sans défilement horizontal, zoom 200 %, mouvement réduit, cibles ≥ 24 px.
 
+Les 4 tests du projet « supabase » (`tests/e2e/supabase.spec.ts`, ignorés sans variables) :
+- classement branché sur la base, statut « En direct », pas de bandeau démo, 0 violation axe ;
+- temps réel sur deux onglets : score puis bonus saisis dans `/admin`, mise à jour de l'autre onglet sans rechargement, annonce `aria-live` « Nouveau leader : … » ;
+- création, modification, passage en inactive puis suppression (`delete_team`), focus sur la confirmation ;
+- refus de supprimer une équipe avec historique.
+
+### Mode Supabase local
+
+- `npm run supabase:local` (`scripts/supabase-local.sh`) : `supabase start` puis `db reset`. Les 2 migrations et le seed s'appliquent sans erreur. Les clés locales et `ADMIN_PASSWORD` sont écrits dans `frontend/.env.local` (ignoré par git). Le script travaille dans `frontend/.supabase-local/`, avec des liens vers `backend/supabase/`, sans rien écrire dans `backend/`.
+- **Realtime** : `team_scores` est la seule table de la publication `supabase_realtime`.
+- **RLS** : `anon` lit les 10 sources lues par le frontend (`competitions`, `teams`, `members_public`, `challenges`, `badges`, `leaderboard`, `team_challenge_progress`, `score_events`, `team_badges`, `team_scores`) avec autant de lignes que l'administrateur, et n'accède pas aux emails. Aucune demande backend nécessaire.
+- **Nouvelle migration**, testée aussi dans PGlite avant le démarrage de Docker :
+  - `leaderboard_at(maintenant)` donne exactement les rangs de la vue (8 équipes) ;
+  - un avatar sans texte alternatif est refusé (23514) ;
+  - `delete_team` est refusée à `anon` (42501), refuse une équipe avec historique (PD006) ou inconnue (PD007), et supprime une équipe vide.
+
 ### Tests agent-browser (Chrome 158)
+
+Mode Supabase, deux onglets (classement et `/admin`), le 30/11 :
+
+| Étape | Résultat |
+|---|---|
+| Connexion admin | ✅ |
+| Création de « Les Hiboux » | ✅ message « Équipe « Les Hiboux » ajoutée. » |
+| Score de 90 sur le défi 1 | ✅ succès focalisé (« +90 points ») ; l'autre onglet affiche l'équipe 6e à 90 points sans rechargement |
+| Bonus de 600 points | ✅ l'autre onglet passe Les Hiboux en tête du podium ; `aria-live="polite"` annonce « Nouveau leader : Les Hiboux, 690 points. L'équipe Les Hiboux débloque l'exploit « Remontada ». » |
+| Suppression d'une équipe avec historique | ✅ impossible, l'interface explique pourquoi et propose « Inactive » |
+| Renommage en « Les Grands Hiboux » + inactive | ✅ l'autre onglet la range dans « En attente de premiers points », rangs 1 à 7 sans saut, annonce du nouveau leader |
+| Création puis suppression de « Les Chouettes » | ✅ dialogue : focus sur « Annuler », Échap rend le focus ; suppression via `delete_team`. **Bug trouvé** : le focus restait sur `<body>` après la redirection. Corrigé : focus sur « Équipe « Les Chouettes » supprimée. » |
+
+Première passe, en mode démo :
 
 | Page | Testé | Trouvé et corrigé |
 |---|---|---|
@@ -130,106 +166,39 @@ Corrigé grâce à Playwright :
 
 ## Ce qui ne marche pas ou reste à faire
 
-- **Mode Supabase non testé de bout en bout.** Aucune clé ni pile Supabase n'est disponible ici. Le code est typé avec les types générés du backend et suit les mêmes requêtes que la page existante du backend, mais Realtime, les écritures `service_role` et la suppression doivent être essayés sur un vrai projet.
+- **Supabase hébergé.** Validé sur une pile Supabase locale (CLI 3.4.0), pas encore sur un projet hébergé. Appliquer la nouvelle migration (`supabase db push`) avant de brancher le frontend.
 - **Lecteurs d'écran.** Aucun test avec NVDA, JAWS ou VoiceOver, seulement l'arbre d'accessibilité et axe. La déclaration le dit.
 - **Pas encore dans `/admin`** : attribution et retrait de badges, corrections de score de défi, gel de la compétition, gestion des membres. Les fonctions métier existent côté base.
 - **Authentification.** Un mot de passe partagé, pas de comptes par jury. Le freinage des essais est en mémoire, propre à chaque instance.
 - **Mode démo sur Vercel.** Les données vivent dans la mémoire de l'instance et repartent du seed à chaque démarrage à froid.
-- **Évolution ▲▼.** Elle oblige à télécharger tout le journal de la compétition : voir la demande n° 3.
-- **Cas limite des rangs.** Les équipes actives sans aucun événement sont mises à part, mais la base les classe quand même. Si une équipe passe sous zéro (pénalités seulement), la base la classe derrière ces équipes à 0 : le tableau saute alors des numéros (par exemple 1 à 6, puis 9).
-- **Police.** Avertissement de build sur la police de secours (voir plus haut).
+- **Données de test.** Les tests « mode Supabase » laissent des équipes « Test Direct … » inactives dans la base locale : le journal append-only interdit de les supprimer. `npm run supabase:local` repart d'une base propre.
+- **Flèches ▲▼ sur le seed.** Les événements du seed backend datent de moins d'une heure : les flèches affichent « Pas encore d'historique » jusqu'à ce que la compétition ait une heure d'historique. C'est le comportement prévu.
 
 ## Contenu de BACKEND_REQUESTS.md
 
+**Tout est appliqué** (30/11/2026). Aucune demande en attente.
 
-Le frontend ne modifie jamais `backend/`. Chaque besoin côté base est listé ici avec le
-SQL proposé, la raison et le contournement en place côté frontend en attendant.
+| N° | Demande | Appliquée par |
+|---|---|---|
+| 1 | Fonction `delete_team` atomique | migration `20261130120000_frontend_requests.sql` ; `supabaseWriter.deleteTeam` l'appelle |
+| 2 | Avatar facultatif sur `teams` | même migration ; le frontend n'envoie plus de faux `avatar_url` |
+| 3 | Classement à une date passée, `leaderboard_at` | même migration ; les flèches ▲▼ l'utilisent via `loadLive()` (renvoie du `jsonb`, car le générateur de types du dépôt ne gère pas `RETURNS TABLE`) |
+| 4 | Workflow CI à la racine du dépôt | `.github/workflows/db-check.yml`, `working-directory: backend`, déclenché par `backend/**` |
 
-### 1. Fonction `delete_team` atomique
-
-**Raison.** Pour supprimer une équipe sans historique, le frontend enchaîne 4 `DELETE` avec la clé `service_role` : progression, membres, `team_scores`, puis équipe. supabase-js n'offre pas de transaction : une coupure entre deux requêtes laisserait une équipe sans membres.
-
-**Contournement actuel.**
-- `supabaseWriter.deleteTeam` (`src/lib/data/supabase-source.ts`) vérifie d'abord l'absence d'historique, puis supprime dans un ordre où chaque étape laisse une base cohérente.
-- Une équipe qui a un historique n'est jamais supprimée : l'interface propose de la passer en « Inactive ».
-
-```sql
-create function public.delete_team(p_team_id uuid)
-returns void language plpgsql set search_path = public, pg_temp as $$
-declare
-  v_comp uuid;
-begin
-  select competition_id into v_comp from public.teams where id = p_team_id for update;
-  if not found then
-    raise exception 'Équipe introuvable : %', p_team_id using errcode = 'PD007';
-  end if;
-  if exists (select 1 from public.score_events where team_id = p_team_id)
-     or exists (select 1 from public.team_badges where team_id = p_team_id) then
-    raise exception 'Équipe avec historique : passez-la en inactive.' using errcode = 'PD006';
-  end if;
-  delete from public.team_challenge_progress where team_id = p_team_id;
-  delete from public.members where team_id = p_team_id;
-  delete from public.team_scores where team_id = p_team_id;
-  delete from public.teams where id = p_team_id;
-end $$;
-revoke all on function public.delete_team(uuid) from public, anon, authenticated;
-grant execute on function public.delete_team(uuid) to service_role;
-```
-
-### 2. Avatar facultatif sur `teams`
-
-**Raison.**
-- L'interface affiche des avatars en initiales (décision de l'équipe).
-- Le schéma impose pourtant `avatar_url` (`CHECK ^(https://|/)`) et `avatar_alt` (3 à 250 caractères).
-
-**Contournement actuel.** À la création, le frontend envoie `avatar_url = '/avatars/<slug>.svg'` (fichier inexistant, jamais affiché) et `avatar_alt = 'Initiales de l'équipe <nom>'`.
-
-```sql
-alter table public.teams alter column avatar_url drop not null;
-alter table public.teams alter column avatar_alt drop not null;
--- WCAG 1.1.1 reste garanti : une image exige toujours son texte alternatif.
-alter table public.teams add constraint teams_avatar_alt_if_url_chk
-  check (avatar_url is null or avatar_alt is not null);
-```
-
-### 3. Classement à une date passée (variations ▲▼ et « Remontada »)
-
-**Raison.** Pour afficher l'évolution sur une heure, le frontend télécharge tout `score_events` de la compétition et rejoue le classement. Au-delà de quelques milliers d'événements, mieux vaut que la base calcule elle-même.
-
-**Contournement actuel.** Rejeu en TypeScript (`src/lib/domain/ranking.ts`, `rankAt`), qui reproduit exactement le tri de la vue `leaderboard`.
-
-```sql
-create function public.leaderboard_at(p_competition_id uuid, p_at timestamptz)
-returns table (team_id uuid, rank integer)
-language sql stable security invoker set search_path = public, pg_temp as $$
-  with totals as (
-    select t.id as team_id, t.status,
-           coalesce(sum(e.points) filter (where e.created_at <= p_at), 0)::integer as total_points,
-           max(e.created_at) filter (where e.created_at <= p_at) as last_points_at,
-           (select count(*) from public.team_challenge_progress p
-             where p.team_id = t.id and p.status = 'completed' and p.completed_at <= p_at)::integer as completed
-      from public.teams t
-      left join public.score_events e on e.team_id = t.id
-     where t.competition_id = p_competition_id
-     group by t.id, t.status
-  )
-  select team_id,
-         case when status = 'active' then
-           rank() over (partition by (status = 'active')
-                        order by total_points desc, completed desc, last_points_at asc nulls last)
-         end::integer
-    from totals;
-$$;
-grant execute on function public.leaderboard_at(uuid, timestamptz) to anon, authenticated;
-```
-
-### 4. Remarque hors SQL : workflow CI introuvable
-
-`backend/.github/workflows/db-check.yml` n'est pas exécuté par GitHub, qui ne lit que `.github/` à la racine du dépôt. Il faut le déplacer à la racine, avec `working-directory: backend`. Le badge du `backend/README.md` resterait sinon figé.
-
-## Commits (`git log --oneline`)
+## Commits (`git log --oneline main..frontend`)
 
 ```
+280b3fd chore(frontend): tsconfig tel que réécrit par next build (types de .next-supabase)
+1f5d19e fix(frontend): focus sur la confirmation après suppression d'une équipe
+2200a3b fix(frontend): ESLint ignore le build .next-supabase et la pile Supabase locale
+b609317 fix(frontend): test mode Supabase, attendre la page de modification avant de saisir
+54ceaa4 docs: demandes backend appliquées, règle des migrations et test du mode Supabase
+290706a ci: workflow db-check déplacé à la racine du dépôt
+426a96b refactor(frontend): delete_team, avatar facultatif et variations via leaderboard_at
+9fada2e feat(backend): migration delete_team, avatar facultatif et leaderboard_at
+ef50d6f test(frontend): projet Playwright « mode Supabase » et pile Supabase locale
+eb9ccaa fix(frontend): rangs consécutifs et police sans avertissement
+178b11d docs(frontend): rapport de livraison
 99f8827 docs: section Frontend du README et règles finales du skill podium-frontend
 6939e6c test(frontend): tests Playwright + axe et corrections d'accessibilité
 19ee384 feat(frontend): exploits calculés et célébration du podium
@@ -240,4 +209,4 @@ grant execute on function public.leaderboard_at(uuid, timestamptz) to anon, auth
 cbe0a86 feat(frontend): architecture, sources de données Supabase et démo
 ```
 
-Plus le commit de ce rapport (`docs(frontend): rapport de livraison`).
+Plus le commit de ce rapport : `docs(frontend): rapport mis à jour, mode Supabase validé`.
