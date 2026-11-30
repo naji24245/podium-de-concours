@@ -151,7 +151,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <section aria-labelledby="progression-titre" className="panel">
               <h2 id="progression-titre" className="panel__title">
                 <Gauge aria-hidden="true" focusable="false" />
-                Mettre à jour une progression
+                Saisir une progression
               </h2>
               <ProgressForm teams={activeTeams} challenges={challenges} initialKey={crypto.randomUUID()} />
             </section>

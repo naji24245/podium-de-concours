@@ -6,7 +6,8 @@
  *  - récapitulatif d'erreurs (role="alert") avec des liens vers les champs ;
  *  - message de succès (role="status") qui reçoit le focus après l'envoi.
  */
-import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { TeamAvatar } from "@/components/TeamAvatar";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/admin/form-state";
 
@@ -202,15 +203,15 @@ export function RadioGroup({
     <fieldset className="field m-0 border-0 p-0" aria-describedby={describedBy(formId, name, hint, error)}>
       <legend className="mb-1 p-0">{legend}</legend>
       <HintAndError name={name} hint={hint} />
-      <div className="flex flex-wrap gap-x-5 gap-y-1">
+      <div className="choices">
         {options.map((o, i) => (
-          <label key={o.value} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 font-normal">
+          <label key={o.value} className="choice">
             <input
               type="radio"
               name={name}
               value={o.value}
               defaultChecked={current === o.value}
-              className="h-6 w-6 accent-[var(--ink)]"
+              className="choice__input"
               id={i === 0 ? fieldId(formId, name) : undefined}
               data-invalid={error && i === 0 ? "true" : undefined}
             />
@@ -246,4 +247,64 @@ export function IdempotencyKey({ initialKey }: { initialKey: string }) {
 
 export function useFormRefs() {
   return { formRef: useRef<HTMLFormElement>(null), feedbackRef: useRef<HTMLDivElement>(null) };
+}
+
+/** Couleurs proposées : toutes lisibles avec du texte blanc ou bleu nuit (l'avatar choisit seul). */
+const PRESETS = [
+  { value: "#1F4E9E", label: "Bleu" },
+  { value: "#B3261E", label: "Rouge" },
+  { value: "#2E7D32", label: "Vert" },
+  { value: "#5B2A86", label: "Violet" },
+  { value: "#00695C", label: "Sarcelle" },
+  { value: "#7A5C00", label: "Ocre" },
+  { value: "#C2185B", label: "Framboise" },
+  { value: "#E0915A", label: "Abricot" },
+];
+
+/**
+ * Couleur d'équipe : pastilles prédéfinies (boutons à état pressé) + sélecteur libre, et
+ * aperçu de l'avatar. La valeur envoyée est celle du champ couleur natif.
+ */
+export function ColorField({ name, label, hint, defaultValue, teamName }: { name: string; label: string; hint?: ReactNode; defaultValue: string; teamName?: string }) {
+  const { state, formId } = useContext(FormCtx);
+  const error = state.fieldErrors?.[name];
+  const id = fieldId(formId, name);
+  const [color, setColor] = useState((state.values?.[name] ?? defaultValue).toUpperCase());
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <HintAndError name={name} hint={hint} />
+      <div className="color-field">
+        <TeamAvatar name={teamName || "Équipe"} color={color} size="lg" />
+        <div className="grid gap-2">
+          <div className="swatches" role="group" aria-label="Couleurs proposées">
+            {PRESETS.map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                className="swatch"
+                style={{ background: p.value }}
+                aria-pressed={color === p.value}
+                onClick={() => setColor(p.value)}
+              >
+                <span className="sr-only">{p.label}</span>
+              </button>
+            ))}
+          </div>
+          <span className="inline-flex items-center gap-2 text-sm text-muted">
+            <input
+              id={id}
+              name={name}
+              type="color"
+              value={color.toLowerCase()}
+              onChange={(e) => setColor(e.target.value.toUpperCase())}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={describedBy(formId, name, hint, error)}
+            />
+            Autre couleur : <span className="tnum">{color}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 }

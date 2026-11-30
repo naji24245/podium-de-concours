@@ -572,6 +572,77 @@
       border-color: var(--ink);
     }
   }
+  /* Boutons radio dessinés aux couleurs du site (cercle 20 px, point central quand choisi) */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .field .choice {
+    font-weight: 400;
+  }
+  .field input.choice__input {
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 400;
+  }
+  .choice__input {
+    appearance: none;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0;
+    border: 2px solid var(--control);
+    border-radius: 50%;
+    background: var(--surface);
+    transition: border-color 140ms ease, box-shadow 140ms var(--ease-out);
+    cursor: pointer;
+  }
+  .choice__input:checked {
+    border-color: var(--link);
+    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 10px var(--link);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover .choice__input:not(:checked) {
+      border-color: var(--ink);
+    }
+  }
+  .choice__input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* Couleur d'équipe : aperçu + pastilles */
+  .color-field {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .swatch {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35);
+  }
+  .swatch[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--ink);
+  }
+
   /* Les champs ne débordent jamais de leur panneau (un long libellé d'option élargissait la page). */
   .field,
   .field input,
@@ -681,8 +752,7 @@
     gap: 1rem;
   }
   .form-actions {
-    margin-top: auto;
-    padding-top: 0.5rem;
+    padding-top: 0.25rem;
   }
   /* Action de ligne (« Modifier ») : lien d'action avec pictogramme, cible de 44 px. */
   .row-action {
@@ -915,7 +985,7 @@
     font-style: italic;
     font-weight: 850;
     font-stretch: 68%;
-    font-size: clamp(1rem, 0.75rem + 1.4vw, 1.75rem);
+    font-size: clamp(1.1rem, 0.85rem + 1.4vw, 1.75rem);
     line-height: 1.05;
     overflow-wrap: break-word;
     hyphens: auto;
@@ -923,7 +993,7 @@
   }
   .podium__place--1 .podium__name {
     font-stretch: 64%;
-    font-size: clamp(1.15rem, 0.8rem + 1.9vw, 2.3rem);
+    font-size: clamp(1.3rem, 0.9rem + 1.9vw, 2.3rem);
   }
   @media (min-width: 48rem) {
     .podium__name {
@@ -942,13 +1012,13 @@
     font-weight: 900;
     font-stretch: 72%;
     font-variant-numeric: tabular-nums;
-    font-size: clamp(1.5rem, 1rem + 2.4vw, 3rem);
+    font-size: clamp(1.15rem, 0.7rem + 2.4vw, 3rem);
     line-height: 1;
     color: var(--stage-ink);
   }
   .podium__place--1 .podium__points {
     color: var(--gold);
-    font-size: clamp(1.9rem, 1.2rem + 3.4vw, 4.2rem);
+    font-size: clamp(1.45rem, 0.9rem + 3.4vw, 4.2rem);
   }
   .podium__unit {
     font-size: 0.85rem;
@@ -1234,7 +1304,72 @@
   /* Liseré à la couleur de l'équipe, comme une tour de chronométrage. */
   .data-table tbody tr {
     position: relative;
-    box-shadow: inset 5px 0 0 var(--team, transparent);
+    box-shadow: inset 6px 0 0 var(--team-edge, var(--team, transparent));
+  }
+  /* Sur fond nuit, les couleurs d'équipe sombres disparaissent : le liseré est éclairci. */
+  :root[data-theme="dark"] .data-table tbody tr {
+    --team-edge: color-mix(in srgb, var(--team, transparent) 70%, white);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .data-table tbody tr {
+      --team-edge: color-mix(in srgb, var(--team, transparent) 70%, white);
+    }
+  }
+  /* Tableau du direct : la progression prend la place libre (plus de vide entre nom et points). */
+  .data-table--live th:first-child,
+  .data-table--live td:first-child {
+    width: 4.5rem;
+  }
+  .data-table--live tbody tr > :last-child {
+    width: 32%;
+  }
+  .table-note {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .table-note p {
+    margin: 0;
+    max-width: 90ch;
+  }
+  /* Dépliant « Comment débloquer les exploits ? » : bouton secondaire avec pictogramme */
+  .disclosure {
+    margin-top: 1rem;
+  }
+  .disclosure > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid var(--control);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary svg {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform 200ms var(--ease-out);
+  }
+  .disclosure[open] > summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .disclosure > summary:hover {
+      background: var(--surface-2);
+    }
+  }
+  .disclosure__body {
+    margin-top: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
   }
   .data-table tr.is-updated {
     background: color-mix(in srgb, var(--signal) 18%, var(--surface));
@@ -1367,15 +1502,20 @@
   }
 
   /* Variation sur la scène de la fiche équipe */
+  /* Variation sur le bandeau de la fiche : pastille de tendance, plus discrète que le rang. */
   .delta-board {
     display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.9rem 0.25rem;
     font-family: var(--font-display);
     font-style: italic;
     font-weight: 900;
-    font-stretch: 70%;
-    font-size: 2.2rem;
+    font-stretch: 80%;
+    font-size: 1.5rem;
     line-height: 1.1;
-    color: var(--flare);
+    color: var(--stage-ink);
+    background: var(--stage-2);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   }
   .delta-board--text {
     font-family: var(--font-body);
@@ -1384,7 +1524,10 @@
     font-stretch: 100%;
     font-size: 1rem;
     line-height: 1.4;
-    padding-top: 0.7rem;
+    padding: 0;
+    background: none;
+    clip-path: none;
+    margin-top: 0.7rem;
     color: var(--stage-ink);
   }
 
@@ -1393,7 +1536,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    min-width: 8.5rem;
+    min-width: 11rem;
   }
   .meter__track {
     position: relative;
@@ -1406,7 +1549,8 @@
   }
   .meter__fill {
     height: 100%;
-    background: repeating-linear-gradient(90deg, var(--link) 0 9px, color-mix(in srgb, var(--link) 70%, var(--surface)) 9px 11px);
+    /* Remplissage plein (des rayures pâles faisaient croire à une jauge vide), crans fins. */
+    background: repeating-linear-gradient(90deg, transparent 0 10px, color-mix(in srgb, var(--surface) 35%, transparent) 10px 11px) var(--link);
     transform-origin: left;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -1420,6 +1564,7 @@
     }
   }
   .meter__value {
+    line-height: 1;
     min-width: 3.2em;
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -1469,6 +1614,32 @@
     color: var(--hot);
     background: color-mix(in srgb, var(--hot) 12%, var(--surface));
     clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  @media (max-width: 39.99rem) {
+    .team-cell {
+      position: relative;
+      min-width: 9.5rem;
+    }
+    .team-cell .achievement-icons {
+      position: absolute;
+      left: 1.5rem;
+      bottom: -0.45rem;
+      margin: 0;
+    }
+    .team-cell .achievement-icon {
+      width: 1.15rem;
+      height: 1.15rem;
+      padding: 0.12rem;
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+    .data-table--live th,
+    .data-table--live td {
+      padding-block: 0.55rem;
+    }
+    .data-table--live .team-cell a {
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
   }
   .progress-cell {
     display: grid;
@@ -1657,11 +1828,26 @@
     font-stretch: 70%;
     font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
     line-height: 1;
-    color: var(--flare);
+    color: var(--stage-ink);
     font-variant-numeric: tabular-nums;
+  }
+  /* Le rang est le héros du bandeau : plus grand, orange (or pour le top 3). */
+  .stat-value--rank {
+    color: var(--flare);
+    font-size: clamp(2.8rem, 2rem + 3.2vw, 4.6rem);
   }
   .stat-value--gold {
     color: var(--gold);
+  }
+  .ledger__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 80%;
+    font-size: 1.25rem;
+  }
+  .medal {
+    padding: 0.55rem;
   }
 
   /* ---------- Déclaration d'accessibilité : sommaire fixe + texte ---------- */
@@ -1671,10 +1857,66 @@
   }
   @media (min-width: 64rem) {
     .a11y-layout {
-      grid-template-columns: 15rem minmax(0, 1fr);
-      gap: 4rem;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 3rem;
       align-items: start;
     }
+    .a11y-facts {
+      grid-column: 2;
+    }
+    .prose-a11y {
+      grid-column: 2;
+    }
+  }
+  /* Grand écran : sommaire | texte | « En bref », les deux colonnes latérales restent visibles. */
+  @media (min-width: 80rem) {
+    .a11y-layout {
+      grid-template-columns: 14rem minmax(0, 1fr) 19rem;
+    }
+    .toc {
+      grid-row: 1 / span 2;
+    }
+    .a11y-facts {
+      grid-column: 3;
+      grid-row: 1;
+      position: sticky;
+      top: 1.5rem;
+    }
+    .prose-a11y {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+  .a11y-facts {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .a11y-facts .status-card {
+    margin: 0;
+  }
+  .fact-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0.25rem 1.25rem;
+    background: var(--surface);
+  }
+  .fact-list > div {
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .fact-list > div:first-child {
+    border-top: 0;
+  }
+  .fact-list dt {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .fact-list dd {
+    margin: 0.1rem 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .toc {
     padding: 1rem 1.25rem;
@@ -1871,6 +2113,7 @@
 
   /* ---------- Pages d'erreur et 404 : le plateau occupe l'écran, podium en filigrane ---------- */
   .stage--fill {
+    flex: 1;
     display: flex;
     flex-direction: column;
     min-height: max(30rem, calc(100svh - 9rem));
@@ -1952,11 +2195,10 @@
     left: 50%;
     top: -0.35rem;
     z-index: 3;
+    width: max-content;
     max-width: calc(100% - 4.5rem);
     padding: 0.45rem 1.2rem;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     background: var(--stage);
     color: var(--stage-ink);
     box-shadow: inset 0 -4px 0 var(--gold), 0 18px 40px rgb(10 13 36 / 0.45);
@@ -1968,6 +2210,15 @@
     text-align: center;
     transform: translateX(-50%);
     clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
+  /* Téléphone : pleine largeur, sur deux lignes si besoin : le nom n'est jamais coupé. */
+  @media (max-width: 39.99rem) {
+    .celebration {
+      width: 100%;
+      max-width: none;
+      white-space: normal;
+      text-wrap: balance;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .celebration {

@@ -15,6 +15,7 @@ import {
   FormFeedback,
   FormProvider,
   IdempotencyKey,
+  ColorField,
   RadioGroup,
   SelectField,
   SubmitButton,
@@ -92,11 +93,11 @@ export function TeamForm({
         {competitionId && <input type="hidden" name="competitionId" value={competitionId} />}
         {team && <input type="hidden" name="teamId" value={team.id} />}
         <TextField name="name" label="Nom de l'équipe" defaultValue={team?.name} maxLength={80} required />
-        <TextField
+        <ColorField
           name="color"
           label="Couleur de l'équipe"
-          type="color"
           defaultValue={team?.color ?? "#1F4E9E"}
+          teamName={team?.name}
           hint="Fond de l'avatar en initiales. Le texte s'adapte pour rester lisible."
         />
         <RadioGroup name="status" legend="Statut" options={TEAM_STATUS_OPTIONS} defaultValue={team?.status ?? "active"} />

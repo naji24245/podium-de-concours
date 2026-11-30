@@ -30,3 +30,28 @@ Défauts relevés (par impact) :
 10. Déclaration : mur de texte étroit, grand vide à droite.
 
 Corrections : voir le commit du tour 1.
+
+## Tour 2
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 7,5 | 7 | 6,5 | 7,5 | 7,5 | 7 | 6,5 | 7 | 6 | 7,5 | 6,5 | 7,0 |
+| equipe | 7 | 6,5 | 6 | 6 | 7 | 5 | 5,5 | 6 | 6,5 | 7 | 5 | 6,2 |
+| admin-connexion | 7 | 7 | 7 | 6,5 | 6 | 7 | 6,5 | 6,5 | 7 | 7,5 | 6,5 | 6,8 |
+| admin | 6,5 | 6,5 | 5,5 | 6 | 5 | 6,5 | 5,5 | 6 | 6,5 | 7 | 5 | 6,0 |
+| admin-equipe | 6,5 | 7 | 6,5 | 6 | 5 | 7 | 5,5 | 6 | 7 | 7 | 5 | 6,2 |
+| accessibilite | 6,5 | 7 | 6 | 5,5 | 4,5 | 7,5 | 6 | 6 | 7 | 6,5 | 6,5 | 6,3 |
+| 404 | 7,5 | 7,5 | 6 | 7 | 7 | 7 | 6 | 7 | 6 | 7,5 | 6 | 6,8 |
+| etats | 7 | 7 | 6 | 7 | 7 | 7 | 6 | 7,5 | 6,5 | 7,5 | 6 | 6,9 |
+
+Défauts relevés :
+1. Fiche équipe : jauges d'avancement qui paraissent vides (rayures trop pâles ; le remplissage était bien là).
+2. Animation sur téléphone : confettis sur les contrôles, nom du leader coupé par une ellipse.
+3. Erreur et 404 : bande vide entre la scène et le pied de page.
+4. Régie : cartes mal alignées (titre sur 2 lignes, trou au-dessus du bouton).
+5. Boutons radio et sélecteur de couleur natifs.
+6. Tableau sur téléphone : lignes de 70 à 100 px, pictogramme seul sur une 3e ligne ; noms du podium plus petits que les points.
+7. Tableau sur ordinateur : vide entre nom et points, pourcentage décalé, liserés d'équipe invisibles sur fond nuit.
+8. Note de départage et lien des exploits qui flottent hors conteneur.
+9. Déclaration : 550 px vides à droite.
+10. Fiche équipe : tous les chiffres au même poids ; badges officiels sans visuel ; guillemet orphelin dans l'historique.

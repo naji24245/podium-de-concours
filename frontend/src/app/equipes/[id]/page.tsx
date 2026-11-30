@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Crown } from "lucide-react";
+import { Crown, Medal } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, type CSSProperties } from "react";
@@ -99,7 +99,7 @@ export default async function TeamPage({ params }: Props) {
           <dl className="stat-row">
             <div>
               <dt className="stage__muted text-sm">Rang</dt>
-              <dd className={`stat-value m-0${topThree ? " stat-value--gold" : ""}`}>
+              <dd className={`stat-value stat-value--rank m-0${topThree ? " stat-value--gold" : ""}`}>
                 {isRanked && row.rank !== null ? `${ordinal(row.rank)}` : "—"}
                 {!isRanked && <span className="block font-sans text-base font-normal not-italic text-stage-ink">Hors classement</span>}
               </dd>
@@ -268,13 +268,20 @@ export default async function TeamPage({ params }: Props) {
                   const b = badgeById.get(tb.badgeId);
                   if (!b) return null;
                   return (
-                    <li key={tb.badgeId} className="ledger__item ledger__item--plain">
-                      <p className="m-0 font-display text-xl font-bold">{b.name}</p>
-                      {b.description && <p className="m-0 text-sm">{b.description}</p>}
-                      <p className="m-0 mt-2 text-sm text-muted">
-                        {b.bonusPoints > 0 ? formatPoints(b.bonusPoints, { signed: true }) : "Honorifique, sans points"} —
-                        obtenu le {formatDateTime(tb.awardedAt)}
-                      </p>
+                    <li key={tb.badgeId} className="ledger__item">
+                      <span className="ledger__icon ledger__icon--on medal">
+                        <Medal aria-hidden="true" focusable="false" strokeWidth={2.2} width="100%" height="100%" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-baseline gap-x-3">
+                          <span className="ledger__title">{b.name}</span>
+                          <span className="text-sm font-bold text-up">
+                            {b.bonusPoints > 0 ? formatPoints(b.bonusPoints, { signed: true }) : "Honorifique"}
+                          </span>
+                        </span>
+                        {b.description && <span className="block text-sm">{b.description}</span>}
+                        <span className="block text-sm text-muted">Obtenu le {formatDateTime(tb.awardedAt)}</span>
+                      </span>
                     </li>
                   );
                 })}

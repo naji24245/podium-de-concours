@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <SiteHeader demo={isDemoMode} />
         {/* Pleine largeur : chaque page pose sa scène puis son .container */}
-        <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
+        <main id="contenu" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children}
         </main>
         <SiteFooter />

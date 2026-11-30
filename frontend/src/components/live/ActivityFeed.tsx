@@ -6,9 +6,9 @@ import type { FeedItem } from "@/lib/domain/snapshot";
 export function describeEvent(e: FeedItem): string {
   switch (e.kind) {
     case "challenge":
-      return `Défi « ${e.challengeTitle ?? "inconnu"} »`;
+      return `Défi «\u00a0${e.challengeTitle ?? "inconnu"}\u00a0»`;
     case "badge":
-      return `Badge « ${e.badgeName ?? "inconnu"} »`;
+      return `Badge «\u00a0${e.badgeName ?? "inconnu"}\u00a0»`;
     case "bonus":
       return `Bonus : ${e.reason ?? ""}`;
     case "penalty":

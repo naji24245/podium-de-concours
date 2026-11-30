@@ -33,6 +33,35 @@ export default function AccessibilityPage() {
           </li>
         </ol>
       </nav>
+      <aside aria-label="En bref" className="a11y-facts">
+        <div className="status-card">
+          <ShieldCheck className="status-card__icon" aria-hidden="true" focusable="false" />
+          <div>
+            <p className="status-card__value">Partiellement conforme</p>
+            <p className="m-0 text-sm text-muted">Niveau visé : WCAG 2.2 AA</p>
+          </div>
+        </div>
+        <dl className="fact-list">
+          <div>
+            <dt>Référentiels</dt>
+            <dd>WCAG 2.2 niveau AA, RGAA 4.1</dd>
+          </div>
+          <div>
+            <dt>Tests automatisés</dt>
+            <dd>0 erreur axe sur chaque page, en clair et en sombre</dd>
+          </div>
+          <div>
+            <dt>Déclaration établie le</dt>
+            <dd>29 novembre 2026</dd>
+          </div>
+          <div>
+            <dt>Contact</dt>
+            <dd>
+              <a href={`mailto:${accessibilityContact}`}>{accessibilityContact}</a>
+            </dd>
+          </div>
+        </dl>
+      </aside>
       <article className="prose-a11y">
       <p>
         L&apos;équipe du Podium de concours s&apos;engage à rendre son service accessible à toutes et à tous,
@@ -42,13 +71,6 @@ export default function AccessibilityPage() {
       <p>Cette déclaration s&apos;applique à l&apos;ensemble du site : classement en direct, fiches d&apos;équipe et gestion des équipes.</p>
 
       <h2 id="conformite">État de conformité</h2>
-      <div className="status-card">
-        <ShieldCheck className="status-card__icon" aria-hidden="true" focusable="false" />
-        <div>
-          <p className="status-card__value">Partiellement conforme</p>
-          <p className="m-0 text-sm text-muted">WCAG 2.2 niveau AA et RGAA 4.1, déclaration du 29 novembre 2026</p>
-        </div>
-      </div>
       <p>
         Le site est <strong>partiellement conforme</strong> aux WCAG 2.2 niveau AA. Aucune page ne présente d&apos;erreur
         aux tests automatisés et les tests manuels n&apos;ont pas relevé de blocage. En revanche, aucun audit complet n&apos;a

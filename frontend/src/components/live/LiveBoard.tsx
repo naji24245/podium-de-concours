@@ -99,7 +99,6 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
     // (lignes qui glissent, équipes qui changent de marche) et garde les fondus.
     <MotionConfig reducedMotion="user">
       <div className="stage on-stage">
-        <Confetti burst={celebration.burst} />
         <div className="container stage__inner">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
@@ -139,6 +138,7 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
             <h2 id="podium-titre" className="m-0 text-xl sm:text-2xl">
               Podium
             </h2>
+            <Confetti burst={celebration.burst} />
             <Podium rows={snapshot.ranked} animate />
             <CelebrationBanner message={celebration.message} />
           </section>

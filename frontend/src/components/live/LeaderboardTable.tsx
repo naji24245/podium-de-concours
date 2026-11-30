@@ -103,8 +103,7 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
             })}
           </tbody>
         </table>
-      </div>
-      <div id="regle-departage" className="mt-3 space-y-1 text-sm text-muted">
+        <div id="regle-departage" className="table-note">
         <p className="m-0">
           Règle de départage : à points égaux, l&apos;équipe qui a terminé le plus de défis passe devant ; si l&apos;égalité
           persiste, c&apos;est celle qui a atteint son total la première.
@@ -113,6 +112,7 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
           Évolution : places gagnées (▲) ou perdues (▼) sur la dernière heure. Avancement : moyenne de la progression sur
           tous les défis.
         </p>
+        </div>
       </div>
     </>
   );
