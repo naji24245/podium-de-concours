@@ -8,4 +8,4 @@ Nom des fichiers : `<page>-<largeur>-<thème>.png`.
 - Largeurs : 1366 px (ordinateur) et 375 px (téléphone).
 - Thèmes : `light` et `dark`.
 
-`animation-nouveau-leader-1366-light.png` montre l'animation en cours, juste après un bonus de 400 points pour Pixel Pirates : l'équipe vole vers la 1re marche, les points montent, le bandeau « Nouveau leader » et les confettis s'affichent.
+Animation « nouveau leader » (Les Lucioles passe devant Les Noctambules) : `animation-nouveau-leader-vol-1366-dark.png` pendant le vol (seul l'avatar vole vers la 1re marche), `animation-nouveau-leader-1366-light.png` et `animation-nouveau-leader-375-light.png` à l'arrivée (couronne, bandeau « À l'antenne », confettis). Captures mises à jour après le tour 7 de la boucle de design.

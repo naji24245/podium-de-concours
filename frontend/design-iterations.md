@@ -151,3 +151,20 @@ Causes structurelles et refontes :
 - C8 : fil posé à nu à côté de lignes-cartes → fil sur la même surface, entrées de hauteur constante (détail sur une ligne), 6 entrées ; pastilles de points en police de texte (signe lisible).
 - C7/C11 : texte déformé et collision avec la marche pendant le vol, confettis sur les scores → vol en position seulement, seul l'avatar vole (nom et score apparaissent à l'arrivée), confettis derrière les équipes, bande du bandeau aérée (16 px au-dessus et au-dessous).
 - C9 : « = · » orphelin sur téléphone → la variation n'est affichée que si elle existe.
+
+## Note finale (état du tour 7)
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 7,5 | 7,5 | 7 | 7,5 | 7,5 | 8 | 7,5 | 7 | 7,5 | 8 | 7 | 7,45 |
+
+Objectif (8,5 de moyenne, aucun critère sous 8) non atteint en 4 tours : la note passe de 6,9 à 7,4-7,6 dès le tour 5, puis plafonne. Chaque critique est un sous-agent neuf, et deux critiques successifs se contredisent sur plusieurs points (police des noms du podium, bande réservée au bandeau, colonne de progression). Pistes restantes signalées par le dernier critique : bloc de l'équipe posé sur l'arête de la marche, avatar du 1er plus grand, mise à jour des écarts et de la liste retardée jusqu'à l'arrivée du leader, « En attente » en liste compacte dans la colonne latérale.
+
+## Harmonisation des autres pages (cohérence uniquement)
+
+- Fiche équipe : nom en italique étroite (même voix que les autres titres), lueur de l'équipe rétablie sur le plateau clair.
+- Toutes les scènes se fondent dans la page (plus de bord net sous la bande de titre).
+- Tableaux (fiche, gestion) : surface posée avec ombre douce, comme les lignes du classement, à la place du filet bleu.
+- Jauges : barre pleine et fine partout, comme dans le classement.
+- Déjà communs grâce aux composants partagés : échelle de titres, badges de rang, pastilles de points, bouton de thème, boutons repliables en biais.
+- Captures de `design-previews/` mises à jour (1366 et 375 px, clair et sombre, et l'animation « nouveau leader »).

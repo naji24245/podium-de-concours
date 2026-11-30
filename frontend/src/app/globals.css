@@ -977,7 +977,11 @@
     color: var(--stage-ink);
   }
   /* Scène du classement : elle se fond dans la page sous le podium (pas de bord net). */
-  .stage--live {
+  /* Toutes les scènes se fondent dans la page (plus de bord net) ; celle du classement plus longuement. */
+  .stage:not(.stage--fill) {
+    --stage-fade: 2.5rem;
+  }
+  .stage.stage--live {
     --stage-fade: 5rem;
   }
   .stage--live .stage__inner {
@@ -1689,7 +1693,8 @@
     position: relative;
     overflow-x: auto;
     background: var(--surface);
-    box-shadow: inset 0 3px 0 var(--link);
+    /* Surface posée, comme les lignes du classement (plus de filet bleu en tête). */
+    box-shadow: 0 1px 1px rgb(15 21 53 / 0.05), 0 10px 24px -16px rgb(30 40 120 / 0.35);
   }
   .data-table {
     width: 100%;
@@ -1942,19 +1947,18 @@
     gap: 0.6rem;
     min-width: 11rem;
   }
+  /* Barre pleine et fine, sans contour, identique partout (la valeur est écrite à côté). Le fond de
+     piste reste visible à 3:1 grâce au contraste de --control sur la surface. */
   .meter__track {
     position: relative;
     flex: 1;
-    height: 0.7rem;
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--control);
-    transform: skewX(var(--slant));
+    height: 6px;
+    background: color-mix(in srgb, var(--control) 35%, var(--surface));
     overflow: hidden;
   }
   .meter__fill {
     height: 100%;
-    /* Remplissage plein (des rayures pâles faisaient croire à une jauge vide), crans fins. */
-    background: repeating-linear-gradient(90deg, transparent 0 10px, color-mix(in srgb, var(--surface) 35%, transparent) 10px 11px) var(--link);
+    background: var(--link);
     transform-origin: left;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -2526,17 +2530,20 @@
   }
 
   /* ---------- Fiche équipe : scène à la couleur de l'équipe ---------- */
-  .team-hero::before {
+  /* Sélecteur renforcé : la lueur de l'équipe reste visible aussi sur le plateau clair. */
+  .stage.team-hero::before {
+    mask-image: none;
     background:
       radial-gradient(55% 90% at 12% 30%, color-mix(in srgb, var(--team) 55%, transparent), transparent 70%),
       conic-gradient(from 150deg at 18% -10%, transparent 0deg, color-mix(in srgb, var(--stage-ink) 8%, transparent) 7deg, transparent 15deg),
       radial-gradient(60% 50% at 90% 100%, color-mix(in srgb, var(--flare) 14%, transparent), transparent 70%);
   }
+  /* Même voix que les autres titres (italique étroite), un cran au-dessus d'un h1 : c'est le héros de la fiche. */
   .team-hero__name {
     margin: 0;
-    font-stretch: 96%;
+    font-stretch: 72%;
     font-weight: 900;
-    font-size: clamp(2.2rem, 1.3rem + 4.5vw, 5rem);
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem);
     overflow-wrap: anywhere;
   }
   .stat-row {
