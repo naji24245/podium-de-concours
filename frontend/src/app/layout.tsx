@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
+import { Anybody, Lexend } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { isDemoMode } from "@/lib/env";
 import "./globals.css";
 
-// Atkinson Hyperlegible : dessinée par le Braille Institute pour les personnes malvoyantes.
-// Version d'origine (et non « Next ») : Next.js connaît ses métriques et génère une police de
-// secours ajustée, donc pas de décalage de mise en page au chargement.
-const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-body", display: "swap" });
-// Barlow Condensed : chiffres étroits et tabulaires, inspirés des panneaux d'affichage.
-const display = Barlow_Condensed({
+// Lexend : conçue pour la fluidité de lecture (largeur et espacement réglés pour réduire
+// l'effort visuel). Texte courant, formulaires.
+const body = Lexend({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+// Anybody : variable en largeur (axe wdth) et en italique. Étroite pour les chiffres du
+// classement, élargie pour l'équipe en tête : la largeur est un outil de hiérarchie.
+const display = Anybody({
   subsets: ["latin"],
-  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  axes: ["wdth"],
   variable: "--font-display-face",
   display: "swap",
 });
@@ -27,8 +28,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef2f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c1630" },
+    { media: "(prefers-color-scheme: light)", color: "#12163a" },
+    { media: "(prefers-color-scheme: dark)", color: "#12163a" },
   ],
 };
 
@@ -46,7 +47,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <SiteHeader demo={isDemoMode} />
-        <main id="contenu" tabIndex={-1} className="container flex-1 py-6 outline-none sm:py-8">
+        {/* Pleine largeur : chaque page pose sa scène puis son .container */}
+        <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
         <SiteFooter />

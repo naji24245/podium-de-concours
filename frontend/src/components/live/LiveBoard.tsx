@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AchievementChips, AchievementRules } from "@/components/AchievementChips";
 import { achievementDef } from "@/lib/domain/achievements";
@@ -94,22 +95,52 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
   };
 
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="m-0">Classement en direct</h1>
-          <p className="m-0 mt-1 text-muted">
-            {competition.name}, du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
-          </p>
+    // reducedMotion="user" : avec prefers-reduced-motion, Motion coupe les déplacements
+    // (lignes qui glissent, équipes qui changent de marche) et garde les fondus.
+    <MotionConfig reducedMotion="user">
+      <div className="stage on-stage">
+        <div className="container stage__inner">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <div>
+              <h1 className="m-0">Classement en direct</h1>
+              <p className="stage__muted m-0 mt-2">
+                {competition.name}, du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
+              </p>
+            </div>
+            <LiveStatusBar
+              status={status}
+              updatedAt={snapshot.generatedAt}
+              announcementsOn={announcementsOn}
+              onToggleAnnouncements={toggleAnnouncements}
+              paused={paused}
+              onTogglePause={() => setPaused((p) => !p)}
+            />
+          </div>
+
+          {competition.isFrozen && (
+            <p className="notice mt-6 mb-0 text-ink">
+              <strong>Classement gelé.</strong> Les scores ne changent plus : les résultats affichés sont définitifs.
+            </p>
+          )}
+
+          {error && (
+            <div className="notice notice--error mt-6 text-ink" role="alert">
+              <p className="m-0">
+                {error} Les scores affichés datent de la dernière mise à jour réussie.{" "}
+                <button type="button" className="btn ml-2" onClick={() => void refresh()}>
+                  Réessayer
+                </button>
+              </p>
+            </div>
+          )}
+
+          <section aria-labelledby="podium-titre" className="mt-8">
+            <h2 id="podium-titre" className="m-0 text-xl sm:text-2xl">
+              Podium
+            </h2>
+            <Podium rows={snapshot.ranked} animate />
+          </section>
         </div>
-        <LiveStatusBar
-          status={status}
-          updatedAt={snapshot.generatedAt}
-          announcementsOn={announcementsOn}
-          onToggleAnnouncements={toggleAnnouncements}
-          paused={paused}
-          onTogglePause={() => setPaused((p) => !p)}
-        />
       </div>
 
       {/* Région d'annonces : nouveau leader, entrée dans le top 3 (regroupées, 1 annonce / 5 s max) */}
@@ -117,35 +148,9 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
         {announcement}
       </div>
 
-      {competition.isFrozen && (
-        <p className="notice mb-6">
-          <strong>Classement gelé.</strong> Les scores ne changent plus : les résultats affichés sont définitifs.
-        </p>
-      )}
-
-      {error && (
-        <div className="notice notice--error mb-6" role="alert">
-          <p className="m-0">
-            {error} Les scores affichés datent de la dernière mise à jour réussie.{" "}
-            <button type="button" className="btn btn--ghost ml-2" onClick={() => void refresh()}>
-              Réessayer
-            </button>
-          </p>
-        </div>
-      )}
-
-      <section aria-labelledby="podium-titre" className="board mb-10">
-        <h2 id="podium-titre" className="m-0 text-board-ink">
-          Podium
-        </h2>
-        <Podium rows={snapshot.ranked} animate />
-      </section>
-
-      <div className="grid gap-10">
+      <div className="container">
         <section aria-labelledby="tableau-titre" className="min-w-0">
-          <h2 id="tableau-titre" className="mt-0">
-            Toutes les équipes
-          </h2>
+          <h2 id="tableau-titre">Toutes les équipes</h2>
           <LeaderboardTable
             rows={snapshot.ranked}
             challengeCount={snapshot.challengeCount}
@@ -155,16 +160,14 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
           <AchievementRules />
         </section>
         <aside aria-labelledby="fil-titre" className="min-w-0">
-          <h2 id="fil-titre" className="mt-0">
-            Fil d&apos;activité
-          </h2>
+          <h2 id="fil-titre">Fil d&apos;activité</h2>
           <p className="mt-0 text-sm text-muted">Les {snapshot.feed.length} derniers points attribués, du plus récent au plus ancien.</p>
           <ActivityFeed items={snapshot.feed} columns />
         </aside>
-      </div>
 
-      <WaitingTeams rows={snapshot.waiting} />
+        <WaitingTeams rows={snapshot.waiting} />
+      </div>
       <Celebration message={celebration.message} burst={celebration.burst} />
-    </>
+    </MotionConfig>
   );
 }

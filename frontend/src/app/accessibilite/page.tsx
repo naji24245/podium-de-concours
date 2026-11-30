@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageStage } from "@/components/PageStage";
 import { accessibilityContact } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Déclaration d'accessibilité" };
 
 export default function AccessibilityPage() {
   return (
-    <article className="max-w-[72ch]">
-      <h1>Déclaration d&apos;accessibilité</h1>
+    <>
+      <PageStage title={<>Déclaration d&apos;accessibilité</>} intro="Ce que fait le site pour être utilisable par toutes et tous, ses limites connues et comment nous joindre." />
+      <article className="container mt-8">
       <p>
         L&apos;équipe du Podium de concours s&apos;engage à rendre son service accessible à toutes et à tous,
         conformément aux Règles pour l&apos;accessibilité des contenus web (<span lang="en">WCAG</span>) 2.2, niveau AA, et
@@ -124,6 +126,7 @@ export default function AccessibilityPage() {
       <p>
         <Link href="/">Revenir au classement</Link>
       </p>
-    </article>
+      </article>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PageStage, StageBreadcrumb } from "@/components/PageStage";
 import { notFound, redirect } from "next/navigation";
 import { DeleteTeam, TeamForm } from "@/components/admin/forms";
 import { getSession } from "@/lib/admin/auth";
@@ -23,17 +23,11 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <nav aria-label="Fil d'Ariane" className="mb-4 text-sm">
-        <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
-          <li>
-            <Link href="/admin">Gestion des équipes</Link>
-            <span aria-hidden="true"> ›</span>
-          </li>
-          <li aria-current="page">{team.name}</li>
-        </ol>
-      </nav>
-      <h1>Modifier « {team.name} »</h1>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <PageStage
+        title={<>Modifier « {team.name} »</>}
+        breadcrumb={<StageBreadcrumb items={[{ href: "/admin", label: "Gestion des équipes" }]} current={team.name} />}
+      />
+      <div className="container mt-8 grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="infos-titre" className="panel">
           <h2 id="infos-titre" className="mt-0">
             Informations

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeletedNotice } from "@/components/admin/DeletedNotice";
+import { PageStage } from "@/components/PageStage";
 import { AdjustmentForm, LoginForm, LogoutButton, ProgressForm, ScoreForm, TeamForm, type Option } from "@/components/admin/forms";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { adminPassword, DEMO_PASSWORD, getSession } from "@/lib/admin/auth";
@@ -31,10 +32,12 @@ export default async function AdminPage({ searchParams }: Props) {
   if (!adminPassword()) {
     return (
       <>
-        <h1>Gestion des équipes</h1>
-        <p className="notice notice--error">
-          La gestion est désactivée : définissez la variable d&apos;environnement <code>ADMIN_PASSWORD</code> sur le serveur.
-        </p>
+        <PageStage title="Gestion des équipes" />
+        <div className="container mt-8">
+          <p className="notice notice--error">
+            La gestion est désactivée : définissez la variable d&apos;environnement <code>ADMIN_PASSWORD</code> sur le serveur.
+          </p>
+        </div>
       </>
     );
   }
@@ -43,9 +46,18 @@ export default async function AdminPage({ searchParams }: Props) {
   if (!session) {
     return (
       <>
-        <h1>Gestion des équipes</h1>
-        <p>Cet espace est réservé au jury et aux organisateurs. Connectez-vous pour enregistrer des scores et gérer les équipes.</p>
-        <LoginForm demoPassword={isDemoMode && !process.env.ADMIN_PASSWORD ? DEMO_PASSWORD : null} />
+        <PageStage
+          title="Gestion des équipes"
+          intro="Cet espace est réservé au jury et aux organisateurs. Connectez-vous pour enregistrer des scores et gérer les équipes."
+        />
+        <div className="container mt-8">
+          <section aria-labelledby="connexion-titre" className="panel max-w-xl">
+            <h2 id="connexion-titre" className="mt-0">
+              Connexion
+            </h2>
+            <LoginForm demoPassword={isDemoMode && !process.env.ADMIN_PASSWORD ? DEMO_PASSWORD : null} />
+          </section>
+        </div>
       </>
     );
   }
@@ -63,16 +75,19 @@ export default async function AdminPage({ searchParams }: Props) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="m-0">Gestion des équipes</h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="m-0">
-            Connecté en tant que <strong>{session.name}</strong>
-          </p>
-          <LogoutButton action={logoutAction} />
-        </div>
-      </div>
-      {data && <p className="text-muted">{data.competition.name}</p>}
+      <PageStage
+        title="Gestion des équipes"
+        intro={data ? data.competition.name : undefined}
+        aside={
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="m-0">
+              Connecté en tant que <strong>{session.name}</strong>
+            </p>
+            <LogoutButton action={logoutAction} />
+          </div>
+        }
+      />
+      <div className="container mt-8">
 
       {!canWrite && (
         <p className="notice notice--error">
@@ -168,6 +183,7 @@ export default async function AdminPage({ searchParams }: Props) {
           </div>
         </>
       )}
+      </div>
     </>
   );
 }

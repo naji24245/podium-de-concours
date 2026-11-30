@@ -1,38 +1,12 @@
+import { CircleCheckBig, Flag, Flame, TrendingUp } from "lucide-react";
 import { ACHIEVEMENTS, achievementDef, type AchievementId } from "@/lib/domain/achievements";
+
+const ICONS = { "coup-d-envoi": Flag, "serie-de-3": Flame, remontada: TrendingUp, completiste: CircleCheckBig } as const;
 
 /** Pictogrammes décoratifs : le nom de l'exploit est toujours écrit à côté. */
 export function AchievementIcon({ id }: { id: AchievementId }) {
-  const common = { viewBox: "0 0 24 24", "aria-hidden": true, focusable: false, fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-  switch (id) {
-    case "coup-d-envoi":
-      return (
-        <svg {...common}>
-          <path d="M5 21V4" />
-          <path d="M5 4h11l-2 4 2 4H5" />
-        </svg>
-      );
-    case "serie-de-3":
-      return (
-        <svg {...common}>
-          <path d="M4 20v-5M10 20v-9M16 20V6" />
-          <path d="M20 4v16" opacity=".35" />
-        </svg>
-      );
-    case "remontada":
-      return (
-        <svg {...common}>
-          <path d="M4 19c6 0 10-4 12-12" />
-          <path d="M11 7h5v5" />
-        </svg>
-      );
-    case "completiste":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="m8 12 3 3 5-6" />
-        </svg>
-      );
-  }
+  const Icon = ICONS[id];
+  return <Icon aria-hidden="true" focusable="false" strokeWidth={2.2} width="100%" height="100%" />;
 }
 
 export function AchievementChips({ ids }: { ids: AchievementId[] }) {

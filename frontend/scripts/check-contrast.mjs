@@ -39,16 +39,22 @@ const TEXT = [
   ["muted", "bg"], ["muted", "surface"], ["muted", "surface-2"],
   ["link", "bg"], ["link", "surface"],
   ["up", "surface"], ["up", "bg"], ["down", "surface"], ["down", "bg"],
-  ["accent", "surface"],
+  ["hot", "surface"], ["hot", "surface-2"],
+  ["on-link", "link"], ["on-down", "down"],
   ["bg", "ink"],
-  ["board-ink", "board"], ["board-muted", "board"], ["board-ink", "board-2"], ["board-amber", "board-2"], ["board-amber", "board"],
+  // Scène (identique dans les deux thèmes)
+  ["stage-ink", "stage"], ["stage-muted", "stage"], ["stage-ink", "stage-2"], ["stage-muted", "stage-2"],
+  ["flare", "stage"], ["gold", "stage"], ["signal", "stage"],
+  // Marches, badges de rang et trophées : texte bleu nuit sur métal
   ["plinth-ink", "gold"], ["plinth-ink", "silver"], ["plinth-ink", "bronze"],
+  // Skip link : bleu nuit sur orange
+  ["plinth-ink", "flare"],
 ];
 const UI = [
   ["control", "surface"], ["control", "bg"], ["control", "surface-2"],
-  ["focus", "bg"], ["focus", "surface"],
-  ["accent", "surface"], ["ink", "surface-2"], ["up", "surface"],
-  ["board-amber", "board"], ["gold", "board"], ["silver", "board"], ["bronze", "board"],
+  ["focus", "bg"], ["focus", "surface"], ["flare", "stage"],
+  ["link", "surface"], ["link", "bg"], ["up", "surface"], ["down", "surface"],
+  ["gold", "stage"], ["silver", "stage"], ["bronze", "stage"], ["stage-muted", "stage"],
 ];
 
 let failures = 0;
@@ -63,10 +69,14 @@ for (const theme of ["light", "dark"]) {
   };
   for (const [fg, bg] of TEXT) test(fg, bg, 4.5);
   for (const [fg, bg] of UI) test(fg, bg, 3);
-  // Ligne surlignée après une mise à jour : color-mix(accent 14 %, surface)
-  test("ink", "row", 4.5, "ink sur ligne mise à jour", t.ink, mix(t.accent, t.surface, 0.14));
-  // Bouton danger : texte clair en thème clair, bleu nuit en thème sombre
-  test("btn", "down", 4.5, "texte du bouton danger", theme === "light" ? t.surface : "#13203d", t.down);
+  // Ligne surlignée après une mise à jour : color-mix(signal 18 %, surface)
+  test("ink", "row", 4.5, "ink sur ligne mise à jour", t.ink, mix(t.signal, t.surface, 0.18));
+  // Étiquettes ▲▼ et points du fil : texte sur color-mix(couleur 12 %, surface)
+  test("up", "tint", 4.5, "▲ sur son fond teinté", t.up, mix(t.up, t.surface, 0.12));
+  test("down", "tint", 4.5, "▼ sur son fond teinté", t.down, mix(t.down, t.surface, 0.12));
+  test("up", "tint-bg", 4.5, "▲ teinté sur la page", t.up, mix(t.up, t.bg, 0.12));
+  test("down", "tint-bg", 4.5, "▼ teinté sur la page", t.down, mix(t.down, t.bg, 0.12));
+  test("hot", "chip", 3, "pictogramme d'exploit sur puce", t.hot, t["surface-2"]);
   console.log(`\nThème ${theme === "light" ? "clair" : "sombre"}`);
   console.log(rows.join("\n"));
 }

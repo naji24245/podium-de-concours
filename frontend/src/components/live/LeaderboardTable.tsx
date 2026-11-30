@@ -1,10 +1,14 @@
+"use client";
+
+import { motion } from "motion/react";
 import Link from "next/link";
-import { FlapNumber } from "@/components/FlapNumber";
+import type { CSSProperties, ReactNode } from "react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { ProgressMeter } from "@/components/ProgressMeter";
+import { RankBadge } from "@/components/RankBadge";
 import { RankDelta } from "@/components/RankDelta";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import type { LiveRow } from "@/lib/domain/snapshot";
-import type { ReactNode } from "react";
 
 interface Props {
   rows: LiveRow[];
@@ -14,6 +18,15 @@ interface Props {
   extraColumn?: { header: string; cell: (row: LiveRow) => ReactNode };
 }
 
+/** Glissement d'une ligne vers son nouveau rang (déplacement à l'écran : ease-in-out fort). */
+const REORDER = { duration: 0.45, ease: [0.77, 0, 0.175, 1] } as const;
+
+/**
+ * Tour de chronométrage : vrai tableau de données, une ligne par équipe, liseré à sa couleur.
+ * Quand le classement change, chaque ligne glisse jusqu'à sa nouvelle place (layout) ; la
+ * ligne mise à jour est balayée par un reflet. MotionConfig (LiveBoard) coupe le
+ * déplacement avec prefers-reduced-motion ; le surlignage de couleur reste.
+ */
 export function LeaderboardTable({ rows, challengeCount, updated, extraColumn }: Props) {
   return (
     <>
@@ -43,34 +56,42 @@ export function LeaderboardTable({ rows, challengeCount, updated, extraColumn }:
                 <td colSpan={extraColumn ? 7 : 6}>Aucune équipe n&apos;a encore marqué de points.</td>
               </tr>
             )}
-            {rows.map((row) => (
-              <tr key={row.teamId} className={updated.has(row.teamId) ? "is-updated" : undefined}>
-                <td className="rank-cell">
-                  {row.rank}
-                  {row.rank !== null && row.rank <= 3 && <span className={`medal medal--${row.rank}`} aria-hidden="true" />}
-                </td>
-                <th scope="row">
-                  <span className="team-cell">
-                    <TeamAvatar name={row.name} color={row.color} />
-                    <Link href={`/equipes/${row.teamId}`}>{row.name}</Link>
-                  </span>
-                </th>
-                <td className="num">
-                  <FlapNumber value={row.totalPoints} unit="points" />
-                </td>
-                <td>
-                  <RankDelta delta={row.rankDelta} />
-                </td>
-                <td className="num">
-                  {row.completedChallenges}
-                  <span className="text-muted"> / {challengeCount}</span>
-                </td>
-                <td>
-                  <ProgressMeter percent={row.progressPercent} />
-                </td>
-                {extraColumn && <td>{extraColumn.cell(row)}</td>}
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const isUpdated = updated.has(row.teamId);
+              return (
+                <motion.tr
+                  key={row.teamId}
+                  layout="position"
+                  transition={REORDER}
+                  className={isUpdated ? "is-updated" : undefined}
+                  style={{ "--team": row.color } as CSSProperties}
+                >
+                  <td>
+                    <RankBadge rank={row.rank} />
+                  </td>
+                  <th scope="row">
+                    <span className="team-cell">
+                      <TeamAvatar name={row.name} color={row.color} />
+                      <Link href={`/equipes/${row.teamId}`}>{row.name}</Link>
+                    </span>
+                  </th>
+                  <td className="num">
+                    <AnimatedNumber value={row.totalPoints} unit="points" className="points-cell" />
+                  </td>
+                  <td>
+                    <RankDelta delta={row.rankDelta} pop={isUpdated} />
+                  </td>
+                  <td className="num">
+                    {row.completedChallenges}
+                    <span className="text-muted"> / {challengeCount}</span>
+                  </td>
+                  <td>
+                    <ProgressMeter percent={row.progressPercent} />
+                  </td>
+                  {extraColumn && <td>{extraColumn.cell(row)}</td>}
+                </motion.tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

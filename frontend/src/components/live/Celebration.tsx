@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#E8B23A", "#C3CCDA", "#D48B57", "#FFC547", "#F3F5FA"];
+const COLORS = ["#F2C14E", "#CFD5E8", "#E0915A", "#FF8A4C", "#8FA3FF", "#F3F4FF"];
 const DURATION_MS = 1_800;
 
 function launchConfetti(canvas: HTMLCanvasElement) {

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, type CSSProperties } from "react";
 import { AchievementIcon } from "@/components/AchievementChips";
 import { ProgressMeter } from "@/components/ProgressMeter";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { RankDelta } from "@/components/RankDelta";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { ActivityFeed } from "@/components/live/ActivityFeed";
@@ -60,64 +61,73 @@ export default async function TeamPage({ params }: Props) {
     data.events.filter((e) => e.teamId === team.id).sort((a, b) => b.id - a.id),
   );
 
+  const topThree = isRanked && row.rank !== null && row.rank <= 3;
   return (
     <>
       <LiveRefresher competitionId={data.competition.id} />
-      <nav aria-label="Fil d'Ariane" className="mb-4 text-sm">
-        <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
-          <li>
-            <Link href="/">Classement</Link>
-            <span aria-hidden="true"> ›</span>
-          </li>
-          <li aria-current="page">{team.name}</li>
-        </ol>
-      </nav>
-
-      <header className="board mb-10 !pb-6">
-        <div className="flex flex-wrap items-center gap-5">
-          <TeamAvatar name={team.name} color={team.color} size="xl" />
-          <div className="min-w-0">
-            <h1 className="m-0 text-board-ink">{team.name}</h1>
-            <p className="board__muted m-0 mt-1">
-              {data.competition.name}
-              {team.status !== "active" && (
-                <>
+      <header className="stage team-hero on-stage" style={{ "--team": team.color } as CSSProperties}>
+        <div className="container stage__inner pb-2">
+          <nav aria-label="Fil d'Ariane" className="mb-6 text-sm">
+            <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
+              <li>
+                <Link href="/">Classement</Link>
+                <span aria-hidden="true" className="stage__muted">
                   {" "}
-                  — équipe <strong className="text-board-ink">{TEAM_STATUS_LABEL[team.status].toLowerCase()}</strong>
-                </>
-              )}
-            </p>
+                  ›
+                </span>
+              </li>
+              <li aria-current="page" className="stage__muted">
+                {team.name}
+              </li>
+            </ol>
+          </nav>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <TeamAvatar name={team.name} color={team.color} size="xl" />
+            <div className="min-w-0">
+              <h1 className="team-hero__name">{team.name}</h1>
+              <p className="stage__muted m-0 mt-2">
+                {data.competition.name}
+                {team.status !== "active" && (
+                  <>
+                    , équipe <strong className="text-stage-ink">{TEAM_STATUS_LABEL[team.status].toLowerCase()}</strong>
+                  </>
+                )}
+              </p>
+            </div>
           </div>
+          <dl className="stat-row">
+            <div>
+              <dt className="stage__muted text-sm">Rang</dt>
+              <dd className={`stat-value m-0${topThree ? " stat-value--gold" : ""}`}>
+                {isRanked && row.rank !== null ? `${ordinal(row.rank)}` : "—"}
+                {!isRanked && <span className="block font-sans text-base font-normal not-italic text-stage-ink">Hors classement</span>}
+              </dd>
+            </div>
+            <div>
+              <dt className="stage__muted text-sm">Points</dt>
+              <dd className="stat-value m-0">
+                <AnimatedNumber value={row.totalPoints} unit="points" />
+              </dd>
+            </div>
+            <div>
+              <dt className="stage__muted text-sm">Défis terminés</dt>
+              <dd className="stat-value m-0">
+                {row.completedChallenges}
+                <span className="text-2xl text-stage-ink"> / {snapshot.challengeCount}</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="stage__muted text-sm">Évolution sur 1 h</dt>
+              <dd className="m-0">
+                <RankDelta board delta={isRanked ? row.rankDelta : null} />
+              </dd>
+            </div>
+          </dl>
         </div>
-        <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div>
-            <dt className="board__muted text-sm">Rang</dt>
-            <dd className="m-0 font-display text-4xl font-bold text-board-amber">
-              {isRanked && row.rank !== null ? `${ordinal(row.rank)}` : "—"}
-              {!isRanked && <span className="block text-base font-normal text-board-ink">Hors classement</span>}
-            </dd>
-          </div>
-          <div>
-            <dt className="board__muted text-sm">Points</dt>
-            <dd className="m-0 font-display text-4xl font-bold text-board-amber">{formatNumber(row.totalPoints)}</dd>
-          </div>
-          <div>
-            <dt className="board__muted text-sm">Défis terminés</dt>
-            <dd className="m-0 font-display text-4xl font-bold text-board-amber">
-              {row.completedChallenges}
-              <span className="text-2xl text-board-ink"> / {snapshot.challengeCount}</span>
-            </dd>
-          </div>
-          <div>
-            <dt className="board__muted text-sm">Évolution sur 1 h</dt>
-            <dd className="m-0">
-              <RankDelta board delta={isRanked ? row.rankDelta : null} />
-            </dd>
-          </div>
-        </dl>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="container">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-10">
           <section aria-labelledby="progression-titre">
             <h2 id="progression-titre" className="mt-0">
@@ -158,7 +168,7 @@ export default async function TeamPage({ params }: Props) {
                           {opensLater ? (
                             <span className="tag">Ouvre le {formatDate(c.opensAt)}</span>
                           ) : (
-                            <span className="tag">{PROGRESS_STATUS_LABEL[cell?.status ?? "not_started"]}</span>
+                            <span className={cell?.status === "completed" ? "tag tag--done" : "tag"}>{PROGRESS_STATUS_LABEL[cell?.status ?? "not_started"]}</span>
                           )}
                           {closed && <span className="tag ml-1">Fermé</span>}
                         </td>
@@ -271,6 +281,7 @@ export default async function TeamPage({ params }: Props) {
           </p>
           <ActivityFeed items={history} showTeam={false} />
         </aside>
+      </div>
       </div>
     </>
   );
