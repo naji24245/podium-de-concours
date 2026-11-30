@@ -56,10 +56,20 @@ Elles sont toutes décrites dans [`frontend/.env.example`](frontend/.env.example
 | `npm run lint` | ESLint (règles Next.js, React, jsx-a11y, TypeScript). |
 | `npm run typecheck` | `tsc --noEmit` en mode strict. |
 | `npm run check:contrast` | Vérifie les contrastes des jetons de couleur, clair et sombre (≥ 4.5:1 texte, ≥ 3:1 composants). |
-| `npm run test:e2e` | Playwright + axe-core : 31 tests (axe sur chaque page dans les deux thèmes, clavier, 320 px, zoom 200 %, mouvement réduit). Construit puis lance l'app en mode démo. |
+| `npm run test:e2e` | Playwright + axe-core : 31 tests en mode démo, plus 4 tests « mode Supabase » si `.env.local` contient les clés (axe sur chaque page dans les deux thèmes, clavier, 320 px, zoom 200 %, mouvement réduit). Construit puis lance l'app en mode démo. |
 | `npm test` | `check:contrast` puis `test:e2e`. |
 
 Avant le premier `test:e2e`, il faut installer le navigateur : `npx playwright install chromium`.
+
+**Tester le mode Supabase en local** (Docker requis) :
+
+```bash
+npm run supabase:local   # supabase start + db reset (migrations et seed de backend/), écrit .env.local
+npm run test:e2e         # + 4 tests du projet « supabase » : direct, temps réel entre deux onglets, gestion des équipes
+npm run supabase:stop
+```
+
+Le script travaille dans `frontend/.supabase-local/` (ignoré par git), qui pointe vers les migrations et le seed de `backend/` sans rien y écrire. Sans variables Supabase, les 4 tests du projet « supabase » sont ignorés.
 
 ### Déploiement sur Vercel
 

@@ -9,11 +9,15 @@ Stack : Next.js 16 (App Router) + React 19 + TypeScript strict + Tailwind CSS 4 
 Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.2 AA.
 
 # Architecture (à respecter)
-- `frontend/` est la seule application livrée. Ne jamais modifier `backend/`.
-  Un besoin côté base va dans `frontend/BACKEND_REQUESTS.md` (SQL proposé et raison), avec un contournement côté frontend.
+- `frontend/` est la seule application livrée.
+- `backend/` : uniquement de NOUVELLES migrations dans `backend/supabase/migrations/` (horodatées, après les existantes). Ne jamais modifier une migration existante.
+  Après une migration : régénérer les types (`npm run db:types` dans `backend/`), copier `backend/src/types/database.ts` dans `frontend/src/types/database.ts`, puis `npm run db:check`.
+  Un besoin qui ne peut pas être traité tout de suite va dans `frontend/BACKEND_REQUESTS.md` (SQL proposé et raison), avec un contournement côté frontend.
 - Données : passer par `reader` / `writer` de `src/lib/data` (Supabase ou mode démo). Pas d'appel Supabase direct dans les pages.
 - Le mode démo (`src/lib/data/demo/`) doit garder les mêmes règles que la base : journal append-only, meilleur score, idempotence, gel, équipe inactive, défi fermé.
-- Le rang affiché est TOUJOURS celui de la vue `leaderboard` (points, puis défis terminés, puis ancienneté du score). Pas de notion d'« ex æquo ».
+- L'ordre affiché est TOUJOURS celui de la vue `leaderboard` (points, puis défis terminés, puis ancienneté du score), renuméroté avec `displayRanks` parmi les équipes affichées (pas de saut de numéro). Pas de notion d'« ex æquo ».
+- Variations ▲▼ : fonction SQL `leaderboard_at` (équivalent démo : `leaderboardAt`), via `loadLive()`.
+- Tester le mode Supabase : `npm run supabase:local` (Docker requis) puis `npm run test:e2e` (projet « supabase »).
 - Écritures : uniquement par les Server Actions de `src/app/admin/actions.ts`, avec la session admin vérifiée. `service_role` reste confiné à `src/lib/supabase/service.ts` (`server-only`).
 - Une clé d'idempotence par formulaire affiché, renouvelée seulement après un succès.
 
