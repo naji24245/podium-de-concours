@@ -15,35 +15,44 @@ Chaque décision est suivie de sa justification. Ce fichier est complété à ch
 | A7 | Le rang affiché est **toujours** celui de la vue `leaderboard` (points, puis défis terminés, puis ancienneté du score). La notion d'« ex æquo » est supprimée. | Décision de l'équipe (question 2, option B). |
 | A8 | Les écritures passent par des Server Actions avec `SUPABASE_SERVICE_ROLE_KEY`, protégées par `ADMIN_PASSWORD` (cookie httpOnly signé). | La RLS n'accorde aucun droit d'écriture à `anon` (aucune politique d'écriture, `EXECUTE` retiré). |
 
-## Identité visuelle
+## Identité visuelle : « Le Direct »
 
-Le sujet : une nuit entière de code, un classement qu'on projette dans la salle et qu'on consulte sur son téléphone.
+> Refonte du 30/11 : les choix visuels précédents (tableau de départs à palettes, Atkinson Hyperlegible / Barlow Condensed, ambre) sont abandonnés. Les règles d'accessibilité, fonctionnelles et de données ci-dessous ne changent pas. Captures avant/après : `design-previews/`.
 
-Concept : **le tableau des départs de nuit**. Le podium et les scores sont affichés sur un panneau bleu nuit à palettes, comme dans une gare, et chaque chiffre qui change bascule comme une palette. Le temps réel devient visible et concret, sans effet gratuit.
+Le sujet : des étudiants qui codent toute une nuit, un classement projeté dans la salle et suivi sur téléphone. Le classement est une **retransmission e-sport en direct** : un plateau sombre sous des projecteurs, un podium en métal, une tour de chronométrage comme dans un overlay de course ou de tournoi. L'énergie vient du mouvement et de la coupe en biais, pas de la quantité de décor.
+
+**Inspirations** (leaderboards de jeux et de sport en direct) : la tour de chronométrage de la F1 (liseré couleur d'équipe, rang en pastille, lignes qui glissent), les overlays de tournois e-sport (bandeaux en parallélogramme, « EN DIRECT »), les podiums de fin de partie des jeux de course (marches qui montent, or qui brille).
 
 | Rôle | Clair | Sombre |
 |---|---|---|
-| Fond | `#EEF2F8` | `#0C1630` |
-| Surface | `#FFFFFF` | `#13213F` |
-| Encre | `#13203D` | `#EDF1FA` |
-| Panneau (toujours sombre) | `#101C38` | `#081128` |
-| Ambre des palettes | `#FFC547` | `#FFC547` |
-| Or / argent / bronze | `#E8B23A` / `#C3CCDA` / `#D48B57` | identiques |
+| Fond de page | `#EDF0F9` | `#0A0D24` |
+| Surface (tableaux, panneaux) | `#FFFFFF` | `#13183D` |
+| Encre / texte secondaire | `#0F1535` / `#4A5276` | `#EEF0FF` / `#A9B0D9` |
+| Lien, bouton, focus | `#2A3FD4` (focus identique) | `#9DB0FF` (focus `#FF8A4C`) |
+| Montée / descente | `#12703F` / `#B4231A` | `#5FD99A` / `#FF8E86` |
+| Scène (identique dans les deux thèmes) | `#12163A`, texte `#F3F4FF` / `#B8BDE6` | idem |
+| Accents de scène | « flare » `#FF8A4C`, « signal » `#8FA3FF` | idem |
+| Métaux or / argent / bronze | `#F2C14E` / `#CFD5E8` / `#E0915A`, texte `#12163A` | idem |
 
+- **Scène.** Toutes les pages ouvrent sur une bande de scène pleine largeur (`.stage`) : projecteurs en dégradés coniques, trame fine de balayage, liseré orange sous l'en-tête. Le classement y place titre, état du direct et podium ; les autres pages (fiche équipe, gestion, déclaration, 404, erreur) y posent leur `h1` via `PageStage`. La scène reste sombre en thème clair : c'est le plateau, pas un choix de thème.
 - **Typographie.**
-  - Atkinson Hyperlegible pour le texte. Elle a été dessinée par le Braille Institute pour distinguer les caractères ambigus (I/l/1, O/0).
-  - Version d'origine (400 et 700) plutôt que « Next » : Next.js n'a de métriques que pour l'originale, ce qui lui permet de générer une police de secours ajustée. Résultat : pas d'avertissement au build et pas de décalage de mise en page au chargement.
-  - Barlow Condensed pour les titres et les chiffres. Ses chiffres étroits et tabulaires sont ceux d'un panneau d'affichage.
-  - Corps de 17 px, échelle d'environ 1,25.
-- **Principe de retenue.** Le seul élément spectaculaire est le panneau du podium. Le reste (tableau, fil, formulaires) est sobre, aligné à gauche, sans cartes décoratives.
-  - Passe de design du 30/11 : les exploits, les badges officiels et les équipes en attente étaient des grilles de cartes identiques, contraires à ce principe. Ils deviennent des listes « registre » (`.ledger`) séparées par un filet, comme le fil d'activité. Un exploit débloqué a un disque plein cerclé d'ambre ; un exploit à débloquer, un cercle pointillé. L'état reste écrit (« Débloqué » / « À débloquer »).
-  - Sur le panneau de la fiche équipe, l'évolution s'affiche dans la voix des autres chiffres (grands chiffres ambre) au lieu d'une pastille blanche, qui ressemblait à une case vide quand il n'y a pas encore d'historique ; ce cas est désormais écrit en toutes lettres.
-- **Mouvement.**
-  - Au chargement, un seul moment orchestré : les marches montent dans l'ordre 2, 1, 3.
-  - Les palettes basculent quand un chiffre change.
-  - Confettis quand une équipe entre dans le top 3.
-  - Tout est désactivé avec `prefers-reduced-motion`.
-- **Contraste vérifié automatiquement** (`npm run check:contrast`) : ≥ 4.5:1 pour le texte et ≥ 3:1 pour les composants, dans les deux thèmes.
+  - **Anybody** (variable, axe de largeur) en italique 850 pour les titres et les chiffres : la largeur sert d'outil expressif (64 % pour les titres de section, 100–120 % pour le nom du leader et la marque), l'italique donne la vitesse.
+  - **Lexend** pour le texte : conçue pour la fluidité de lecture, chiffres nets, 16 px par défaut.
+  - Next.js a les métriques des deux polices : polices de secours ajustées, pas de décalage au chargement, pas d'avertissement au build.
+  - Chiffres tabulaires partout où des nombres s'alignent (`.tnum`, tableaux).
+- **Signature : la coupe en biais.** Boutons, pastilles de rang, étiquettes ▲▼, points du fil et barres d'avancement sont des parallélogrammes (`--slant: -12deg`) ; panneaux et avatars ont un coin coupé (`--cut`). Le biais est porté par un pseudo-élément pour que le contour de focus reste un rectangle net.
+- **Le podium est l'élément spectaculaire.** Marches en métal avec face supérieure en relief, grand rang italique, couronne sur le leader, nom du leader plus large, points en or. Tout le reste (tableau, fil, formulaires) reste aligné à gauche, en listes « registre » séparées par un filet, sans grilles de cartes.
+- **Tour de chronométrage.** Chaque ligne porte un liseré à la couleur de l'équipe ; le rang est une pastille en biais, en métal pour le top 3 ; les points sont en Anybody.
+- **Mouvement** (règles du skill `animate`) :
+  - un seul moment orchestré au chargement : les marches montent dans l'ordre 2, 1, 3, les équipes apparaissent, un reflet passe sur l'or ;
+  - points qui montent (`AnimatedNumber`, 750 ms, ease-out) au premier affichage et à chaque changement ;
+  - changement de rang : la ligne glisse vers sa nouvelle place (Motion `layout`, 450 ms, ease-in-out fort) ; au podium, l'équipe « vole » vers sa nouvelle marche (`layoutId`, ressort sans rebond marqué) ;
+  - ligne mise à jour : teinte « signal » et reflet qui la balaie ; l'étiquette ▲▼ fait un léger « pop » ;
+  - entrée dans le top 3 : bandeau et confettis (< 2 s) ;
+  - courbes `--ease-out` et `--ease-in-out`, jamais d'`ease-in`, jamais de `scale(0)`, uniquement `transform` et `opacity`, aucune boucle infinie, survols limités à `(hover: hover) and (pointer: fine)` ;
+  - `prefers-reduced-motion` : `MotionConfig reducedMotion="user"` coupe les déplacements, les compteurs affichent directement la valeur, les entrées deviennent de courts fondus, pas de confettis.
+- **Bibliothèques** : `motion` 14.14.0 (animations de mise en page), `lucide-react` 1.73.0 (pictogrammes, toujours `aria-hidden`), versions exactes.
+- **Contraste vérifié automatiquement** (`npm run check:contrast`, 96 paires) : ≥ 4.5:1 pour le texte et ≥ 3:1 pour les composants, dans les deux thèmes, y compris le texte sur métal, les étiquettes teintées et la ligne mise à jour.
 
 ## Pages et navigation
 
@@ -67,7 +76,7 @@ Concept : **le tableau des départs de nuit**. Le podium et les scores sont affi
 | C6 | Le statut de connexion (`role="status"`) ne contient que l'état, pas l'heure de mise à jour. | Sinon le lecteur d'écran annoncerait l'heure à chaque relecture (toutes les 5 s en démo). |
 | C7 | Un bouton « Mettre le direct en pause » fige le classement ; la reprise relit immédiatement. | WCAG 2.2.2 (contenu qui se met à jour automatiquement). |
 | C8 | Podium : l'ordre du DOM suit le rang (1, 2, 3) et seule la grille CSS place l'argent à gauche et le bronze à droite. Chaque marche a un texte complet (« 1re place, médaille d'or »). | L'ordre de lecture et de tabulation reste logique (WCAG 1.3.2 et 2.4.3). |
-| C9 | Les chiffres à palettes sont décoratifs (`aria-hidden`). Le nombre lisible, avec son unité (« 435 points »), est en texte masqué. | Un lecteur d'écran lirait sinon « 4, 3, 5 ». |
+| C9 | Les compteurs animés sont décoratifs (`aria-hidden`) : le nombre lisible, avec son unité (« 435 points »), est en texte masqué et ne change qu'une fois, à la valeur finale. | Un lecteur d'écran lirait sinon chaque valeur intermédiaire du compteur. |
 
 ## Gamification
 

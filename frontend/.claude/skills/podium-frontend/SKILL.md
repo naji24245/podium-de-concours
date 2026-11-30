@@ -22,20 +22,25 @@ Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.
 - Une clé d'idempotence par formulaire affiché, renouvelée seulement après un succès.
 
 # Règles d'interface
-- Interface en français. Typographie : Atkinson Hyperlegible (texte), Barlow Condensed (titres et chiffres).
-- Couleurs : uniquement les jetons de `src/app/globals.css`. Toute nouvelle paire texte/fond s'ajoute à `scripts/check-contrast.mjs`.
-- Identité « tableau d'affichage » : un seul élément spectaculaire (le panneau du podium) ; le reste reste sobre.
+- Interface en français. Typographie : Anybody italique 850 (titres et chiffres, axe de largeur `font-stretch`), Lexend (texte).
+- Couleurs : uniquement les jetons de `src/app/globals.css` (blocs `tokens:light` / `tokens:dark` + jetons de scène). Toute nouvelle paire texte/fond s'ajoute à `scripts/check-contrast.mjs`.
+- Identité « Le Direct » (retransmission e-sport, voir DESIGN.md) :
+  - chaque page ouvre sur une scène sombre (`.stage.on-stage`, `PageStage` pour les pages secondaires) ; le contenu suit dans un `.container` (le `<main>` est pleine largeur) ;
+  - le podium est le seul élément spectaculaire ; le reste en listes « registre » (`.ledger`, `.feed`), pas de grilles de cartes ;
+  - signature : coupe en biais (`--slant`) et coin coupé (`--cut`), le biais sur un pseudo-élément pour garder un focus rectangulaire.
+- Mouvement : `motion/react` sous `MotionConfig reducedMotion="user"` ; courbes `--ease-out` / `--ease-in-out` ; jamais `ease-in`, `scale(0)`, `transition: all` ni boucle infinie ; animer seulement `transform` et `opacity` ; survols sous `@media (hover: hover) and (pointer: fine)`. Chaque animation CSS a sa variante `prefers-reduced-motion` (fondu court ou rien).
+- Nombres animés : `AnimatedNumber` (visuel `aria-hidden` + texte masqué avec l'unité). Pictogrammes : `lucide-react`, `aria-hidden`.
 
 # Accessibilité WCAG 2.2 AA (obligatoire)
 - HTML sémantique, un seul `h1` par page, zones header/nav/main/footer, lien « Aller au contenu ».
 - Tableaux de données : vrai `<table>`, `<caption>`, `<th scope>`, nom de l'équipe en en-tête de ligne, zone défilable `role="region"` + `tabIndex={0}` + nom (et `position: relative` pour les textes `.sr-only`).
 - Jamais d'information par la seule couleur ou icône : flèches ▲▼ avec texte, statuts écrits, pourcentages écrits.
-- Éléments décoratifs (`aria-hidden`) : avatars en initiales, chiffres à palettes (avec texte masqué « N points »), pictogrammes.
+- Éléments décoratifs (`aria-hidden`) : avatars en initiales, compteurs animés (avec texte masqué « N points »), pictogrammes, couronne.
 - Temps réel :
   - une seule région `aria-live="polite"` sur le classement, annonces regroupées (au plus 1 toutes les 5 s) et désactivables ;
   - `role="status"` uniquement pour l'état de connexion ;
   - bouton de pause du direct (WCAG 2.2.2).
-- Animations désactivées avec `prefers-reduced-motion` ; pas de clignotement ; confettis < 2 s.
+- `prefers-reduced-motion` : pas de déplacement ni de compteur, seulement de courts fondus ; pas de clignotement ; confettis < 2 s.
 - Clavier : tout est atteignable, focus visible (contour 3 px), ordre du DOM = ordre logique (le podium suit le rang dans le DOM).
 - Cibles ≥ 24 × 24 px (44 px pour les boutons et liens de navigation).
 - Formulaires :
@@ -48,5 +53,5 @@ Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.
 # Vérifications avant chaque commit
 - `npm run lint`, `npm run typecheck`, `npm run check:contrast`, `npm run build`.
 - `npm run test:e2e` (Playwright + axe : zéro violation wcag2a/wcag2aa/wcag21a/wcag21aa/wcag22aa, clair et sombre). Ajouter un test axe pour toute nouvelle page.
-- Tester chaque nouvelle page avec agent-browser : clavier, thème sombre, mobile (375 px et 320 px).
+- Tester chaque nouvelle page avec agent-browser : clavier, clair et sombre, 1366 px, 375 px et 320 px. Mettre à jour `design-previews/` après un changement visuel.
 - Commits en conventional commits, en français.

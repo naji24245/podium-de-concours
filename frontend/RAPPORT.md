@@ -11,16 +11,16 @@ Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a r
 - Couche de données abstraite `reader` / `writer` avec deux sources :
   - **Supabase** : lecture avec la clé anon, Realtime sur `team_scores`, écritures via les fonctions métier avec `service_role`, côté serveur uniquement ;
   - **démo** : magasin en mémoire qui reproduit les règles de la base, scénario repris de `seed.sql`, simulation de jurys. Bandeau « Mode démo ».
-- Identité visuelle « tableau des départs de nuit » : panneau bleu nuit, chiffres à palettes, marches or, argent et bronze.
+- Identité visuelle « Le Direct » (refonte du 30/11) : habillage de retransmission e-sport, scène sous projecteurs, podium en métal, tour de chronométrage, coupe en biais. Captures dans `design-previews/`.
 - Thème clair et sombre (suit le système, bouton `aria-pressed`, pas de flash au chargement).
-- Contrastes vérifiés par un script : 72 paires conformes.
+- Contrastes vérifiés par un script : 96 paires conformes.
 
 ### `/` — Classement en direct
-- Podium du top 3 : les marches montent dans l'ordre 2, 1, 3. L'ordre du DOM suit le rang, le placement est fait en CSS.
+- Podium du top 3 : les marches montent dans l'ordre 2, 1, 3, couronne sur le leader ; une équipe qui change de marche s'y déplace. L'ordre du DOM suit le rang, le placement est fait en CSS.
 - Tableau complet :
   - rang de la base, avec une pastille de médaille pour le top 3 ;
   - équipe, avec un lien vers sa fiche ;
-  - points en palettes ;
+  - points qui montent jusqu'à leur nouvelle valeur ; les lignes glissent quand le rang change ;
   - évolution sur 1 h (▲ +2 / ▼ −1 / = Stable / Nouvelle, avec une phrase pour les lecteurs d'écran) ;
   - défis terminés ;
   - barre d'avancement avec le pourcentage écrit ;
@@ -91,8 +91,8 @@ Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a r
   - Suppression réservée aux équipes sans historique, puisque le journal est append-only.
   - Validation côté serveur, avec gestion du focus.
 - **Design.**
-  - Panneau à palettes comme seul élément spectaculaire.
-  - Atkinson Hyperlegible pour la lisibilité, Barlow Condensed pour les chiffres.
+  - Le podium est le seul élément spectaculaire ; micro-animations (Motion) coupées par `prefers-reduced-motion`.
+  - Anybody (largeur variable, italique) pour les titres et les chiffres, Lexend pour le texte.
   - Le fil passe sous le tableau pour lui laisser toute la largeur.
 
 ## Résultats
@@ -101,8 +101,8 @@ Branche `frontend`, non poussée. Application dans `frontend/`. `backend/` n'a r
 |---|---|
 | `npm run lint` | ✅ 0 erreur, 0 avertissement |
 | `npm run typecheck` (`tsc --noEmit`, strict + `noUncheckedIndexedAccess`) | ✅ 0 erreur |
-| `npm run build` | ✅ réussi, **0 avertissement** (Atkinson Hyperlegible d'origine : police de secours ajustée) |
-| `npm run check:contrast` | ✅ 72/72 paires conformes (36 en clair, 36 en sombre) |
+| `npm run build` | ✅ réussi, **0 avertissement** (Anybody et Lexend : polices de secours ajustées) |
+| `npm run check:contrast` | ✅ 96/96 paires conformes (48 en clair, 48 en sombre) |
 | `npm run test:e2e` (Playwright 1.65 + axe-core 4.14, Chromium) | ✅ **35/35 tests passent** : 31 en mode démo + 4 en mode Supabase, aucun ignoré |
 | `backend/` `npm run db:check` (Postgres 16 jetable) | ✅ 33/33 vérifications, les 2 migrations appliquées |
 | `backend/` `npm run db:types` | ✅ identique aux types commités (aucune différence) |
