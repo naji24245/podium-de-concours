@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { LiveBoard } from "@/components/live/LiveBoard";
-import { getCurrentCompetition, reader } from "@/lib/data";
-import { buildSnapshot } from "@/lib/domain/snapshot";
+import { getCurrentCompetition, loadLive } from "@/lib/data";
 
 // Toujours rendu à la demande : le premier affichage contient le classement à jour,
 // puis le composant client prend le relais en temps réel.
@@ -9,9 +8,9 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const competition = await getCurrentCompetition();
-  const data = competition ? await reader.getCompetitionData(competition.id) : null;
+  const live = competition ? await loadLive(competition.id) : null;
 
-  if (!data) {
+  if (!live) {
     return (
       <>
         <h1>Classement en direct</h1>
@@ -24,5 +23,5 @@ export default async function HomePage() {
     );
   }
 
-  return <LiveBoard initial={buildSnapshot(data)} />;
+  return <LiveBoard initial={live.snapshot} />;
 }

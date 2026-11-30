@@ -7,7 +7,7 @@
  *   - refus si compétition gelée, équipe non active ou défi fermé.
  */
 import { PodiumError } from "@/lib/errors";
-import { rankTeams } from "@/lib/domain/ranking";
+import { leaderboardAt, rankTeams, type PastRank } from "@/lib/domain/ranking";
 import type {
   Badge,
   Challenge,
@@ -301,6 +301,11 @@ export class DemoStore {
     const ranks = rankTeams(entries);
     for (const e of entries) e.rank = ranks.get(e.teamId) ?? null;
     return entries.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name, "fr"));
+  }
+
+  /** Équivalent de la fonction SQL leaderboard_at. */
+  leaderboardAt(at: number): PastRank[] {
+    return leaderboardAt(this.state.teams, this.state.events, this.state.progress, at);
   }
 
   snapshot(): CompetitionData {

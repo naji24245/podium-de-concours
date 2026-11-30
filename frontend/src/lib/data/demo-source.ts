@@ -35,6 +35,11 @@ export const demoReader: PodiumReader = {
     const { store } = demo();
     return store.state.teams.some((t) => t.id === teamId) ? store.state.competition.id : null;
   },
+  async getRanksAt(competitionId, at) {
+    const { store } = demo();
+    if (store.state.competition.id !== competitionId) return [];
+    return store.leaderboardAt(at.getTime());
+  },
   async getMembers(teamId) {
     return demo()
       .store.state.members.filter((m) => m.teamId === teamId)

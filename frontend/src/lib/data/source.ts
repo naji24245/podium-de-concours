@@ -1,4 +1,5 @@
 /** Contrat commun aux deux sources de données (Supabase et mode démo). */
+import type { PastRank } from "@/lib/domain/ranking";
 import type { Competition, CompetitionData, Member, TeamStatus } from "@/lib/domain/types";
 
 export interface PodiumReader {
@@ -8,6 +9,8 @@ export interface PodiumReader {
   /** Compétition d'une équipe (pour /equipes/[id]). */
   getTeamCompetitionId(teamId: string): Promise<string | null>;
   getMembers(teamId: string): Promise<Member[]>;
+  /** Classement à une date passée (fonction SQL leaderboard_at). */
+  getRanksAt(competitionId: string, at: Date): Promise<PastRank[]>;
 }
 
 export interface WriteBase {

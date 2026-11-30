@@ -59,6 +59,17 @@ export const supabaseReader: PodiumReader = {
     return rows.map((m) => ({ id: m.id ?? "", teamId, displayName: m.display_name ?? "", isCaptain: Boolean(m.is_captain) }));
   },
 
+  async getRanksAt(competitionId, at) {
+    const db = getPublicClient();
+    const rows = (checkMaybe(await db.rpc("leaderboard_at", { p_competition_id: competitionId, p_at: at.toISOString() })) ?? []) as {
+      team_id: string;
+      total_points: number;
+      last_points_at: string | null;
+      rank: number | null;
+    }[];
+    return rows.map((r) => ({ teamId: r.team_id, totalPoints: r.total_points, lastPointsAt: r.last_points_at, rank: r.rank }));
+  },
+
   async getCompetitionData(competitionId): Promise<CompetitionData | null> {
     const db = getPublicClient();
     const competition = checkMaybe(await db.from("competitions").select("*").eq("id", competitionId).maybeSingle());
@@ -167,20 +178,9 @@ function toResult(json: Json): WriteResult {
   return { replayed: Boolean(obj.replayed), pointsAwarded: Number(obj.points_awarded ?? 0) };
 }
 
-/**
- * Le schéma impose un avatar (URL + texte alternatif) ; l'interface affiche des initiales.
- * Voir BACKEND_REQUESTS.md (demande n° 2) pour rendre ces colonnes facultatives.
- */
+/** Colonnes écrites pour une équipe. Pas d'avatar : l'interface affiche des initiales (avatar facultatif en base). */
 function teamColumns(input: TeamInput) {
-  const slug = slugify(input.name);
-  return {
-    name: input.name,
-    slug,
-    color: input.color.toUpperCase(),
-    status: input.status,
-    avatar_url: `/avatars/${slug}.svg`,
-    avatar_alt: `Initiales de l'équipe ${input.name}`,
-  };
+  return { name: input.name, slug: slugify(input.name), color: input.color.toUpperCase(), status: input.status };
 }
 
 export const supabaseWriter: PodiumWriter = {
@@ -200,23 +200,8 @@ export const supabaseWriter: PodiumWriter = {
   },
 
   async deleteTeam(teamId) {
-    const db = service();
-    const events = await db.from("score_events").select("id", { count: "exact", head: true }).eq("team_id", teamId);
-    const badges = await db.from("team_badges").select("id", { count: "exact", head: true }).eq("team_id", teamId);
-    if (events.error) throw toPodiumError(events.error);
-    if (badges.error) throw toPodiumError(badges.error);
-    if ((events.count ?? 0) > 0 || (badges.count ?? 0) > 0) {
-      throw new PodiumError(
-        "INVALID_INPUT",
-        "Cette équipe a déjà un historique de points ou de badges, que le journal conserve définitivement. Passez-la en « Inactive » pour la retirer du classement.",
-      );
-    }
-    // Pas de transaction côté client : ordre choisi pour que chaque étape laisse une base cohérente.
-    // Demande n° 1 de BACKEND_REQUESTS.md : une fonction delete_team() atomique.
-    checkMaybe(await db.from("team_challenge_progress").delete().eq("team_id", teamId));
-    checkMaybe(await db.from("members").delete().eq("team_id", teamId));
-    checkMaybe(await db.from("team_scores").delete().eq("team_id", teamId));
-    checkMaybe(await db.from("teams").delete().eq("id", teamId));
+    // Fonction SQL atomique : refuse les équipes avec historique (journal append-only).
+    check(await service().rpc("delete_team", { p_team_id: teamId }));
   },
 
   async submitScore(i) {

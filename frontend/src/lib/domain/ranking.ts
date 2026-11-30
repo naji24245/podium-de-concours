@@ -54,8 +54,19 @@ export function displayRanks(ranks: Map<string, number | null>, shown: Set<strin
   return result;
 }
 
-/** État du classement à l'instant `at`, reconstitué depuis le journal et les dates de complétion. */
-export function rankAt(teams: Team[], events: ScoreEvent[], progress: ProgressCell[], at: number): Map<string, number | null> {
+/** Ligne de leaderboard_at(competition, at) : classement reconstitué à une date passée. */
+export interface PastRank {
+  teamId: string;
+  totalPoints: number;
+  lastPointsAt: string | null;
+  rank: number | null;
+}
+
+/**
+ * Équivalent TypeScript de la fonction SQL leaderboard_at (migration
+ * 20261130120000_frontend_requests.sql), utilisé par le mode démo uniquement.
+ */
+export function leaderboardAt(teams: Team[], events: ScoreEvent[], progress: ProgressCell[], at: number): PastRank[] {
   const totals = new Map<string, { points: number; last: string | null }>();
   for (const e of events) {
     if (Date.parse(e.createdAt) > at) continue;
@@ -79,41 +90,39 @@ export function rankAt(teams: Team[], events: ScoreEvent[], progress: ProgressCe
       lastPointsAt: totals.get(t.id)?.last ?? null,
     })),
   );
-  // Comme à l'écran : seules les équipes ayant déjà un événement sont classées.
-  return displayRanks(ranks, new Set(totals.keys()));
+  return teams.map((t) => ({
+    teamId: t.id,
+    totalPoints: totals.get(t.id)?.points ?? 0,
+    lastPointsAt: totals.get(t.id)?.last ?? null,
+    rank: ranks.get(t.id) ?? null,
+  }));
 }
 
 /** Fenêtre de comparaison des flèches ▲▼. */
 export const RANK_WINDOW_MS = 60 * 60 * 1000;
 
 /**
- * Variation de rang sur la fenêtre (positif = places gagnées).
- * null : pas assez d'historique (compétition commencée depuis moins longtemps que la
- * fenêtre, ou équipe sans aucun point à l'époque : elle est « nouvelle » au classement).
+ * Variation de rang (positif = places gagnées) entre le classement passé (leaderboard_at,
+ * renuméroté comme à l'écran parmi les équipes qui avaient déjà des points) et le rang
+ * affiché maintenant.
+ *  - null : pas d'historique à cette date (aucune équipe n'avait marqué), ou équipe non classée ;
+ *  - "new" : l'équipe n'avait encore aucun point à cette date.
  */
-export function rankDeltas(
-  teams: Team[],
-  events: ScoreEvent[],
-  progress: ProgressCell[],
-  now: number,
-  windowMs = RANK_WINDOW_MS,
-): Map<string, number | "new" | null> {
-  const then = now - windowMs;
+export function rankDeltas(past: PastRank[] | null, current: Map<string, number | null>): Map<string, number | "new" | null> {
   const result = new Map<string, number | "new" | null>();
-  const anyHistory = events.some((e) => Date.parse(e.createdAt) <= then);
-  if (!anyHistory) {
-    for (const t of teams) result.set(t.id, null);
+  if (!past || !past.some((p) => p.lastPointsAt !== null)) {
+    for (const id of current.keys()) result.set(id, null);
     return result;
   }
-  const before = rankAt(teams, events, progress, then);
-  const after = rankAt(teams, events, progress, now);
-  const scoredBefore = new Set(events.filter((e) => Date.parse(e.createdAt) <= then).map((e) => e.teamId));
-  for (const t of teams) {
-    const a = after.get(t.id);
-    const b = before.get(t.id);
-    if (a == null) result.set(t.id, null);
-    else if (!scoredBefore.has(t.id) || b == null) result.set(t.id, "new");
-    else result.set(t.id, b - a);
+  const before = displayRanks(
+    new Map(past.map((p) => [p.teamId, p.rank])),
+    new Set(past.filter((p) => p.lastPointsAt !== null).map((p) => p.teamId)),
+  );
+  for (const [id, now] of current) {
+    const then = before.get(id);
+    if (now == null) result.set(id, null);
+    else if (then == null) result.set(id, "new");
+    else result.set(id, then - now);
   }
   return result;
 }

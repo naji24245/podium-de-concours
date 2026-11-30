@@ -1,7 +1,6 @@
 /** Instantané du classement (JSON), relu par le navigateur à chaque notification temps réel. */
 import { NextResponse } from "next/server";
-import { reader } from "@/lib/data";
-import { buildSnapshot } from "@/lib/domain/snapshot";
+import { loadLive } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +12,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ competi
     return NextResponse.json({ error: "Identifiant de compétition invalide." }, { status: 400 });
   }
   try {
-    const data = await reader.getCompetitionData(competitionId);
-    if (!data) return NextResponse.json({ error: "Compétition introuvable." }, { status: 404 });
-    return NextResponse.json(buildSnapshot(data), { headers: { "Cache-Control": "no-store" } });
+    const live = await loadLive(competitionId);
+    if (!live) return NextResponse.json({ error: "Compétition introuvable." }, { status: 404 });
+    return NextResponse.json(live.snapshot, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Lecture du classement impossible." }, { status: 503 });
   }

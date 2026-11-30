@@ -8,7 +8,7 @@ import { RankDelta } from "@/components/RankDelta";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { ActivityFeed } from "@/components/live/ActivityFeed";
 import { LiveRefresher } from "@/components/live/LiveRefresher";
-import { reader } from "@/lib/data";
+import { loadLive, reader } from "@/lib/data";
 import {
   formatDate,
   formatDateTime,
@@ -19,7 +19,7 @@ import {
   TEAM_STATUS_LABEL,
 } from "@/lib/domain/format";
 import { ACHIEVEMENTS } from "@/lib/domain/achievements";
-import { buildSnapshot, toFeedItems } from "@/lib/domain/snapshot";
+import { toFeedItems } from "@/lib/domain/snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -31,11 +31,12 @@ const load = cache(async (id: string) => {
   if (!UUID.test(id)) return null;
   const competitionId = await reader.getTeamCompetitionId(id);
   if (!competitionId) return null;
-  const data = await reader.getCompetitionData(competitionId);
-  if (!data) return null;
-  const team = data.teams.find((t) => t.id === id);
+  const now = Date.now();
+  const live = await loadLive(competitionId, now);
+  if (!live) return null;
+  const team = live.data.teams.find((t) => t.id === id);
   if (!team) return null;
-  return { data, team, members: await reader.getMembers(id), now: Date.now() };
+  return { ...live, team, members: await reader.getMembers(id), now };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -46,9 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TeamPage({ params }: Props) {
   const loaded = await load((await params).id);
   if (!loaded) notFound();
-  const { data, team, members, now } = loaded;
-
-  const snapshot = buildSnapshot(data, now);
+  const { data, snapshot, team, members, now } = loaded;
   const row = [...snapshot.ranked, ...snapshot.waiting].find((r) => r.teamId === team.id)!;
   const isRanked = snapshot.ranked.some((r) => r.teamId === team.id);
   const cells = new Map(data.progress.filter((p) => p.teamId === team.id).map((p) => [p.challengeId, p]));

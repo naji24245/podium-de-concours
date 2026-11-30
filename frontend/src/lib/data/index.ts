@@ -1,7 +1,9 @@
 /** Choix de la source : Supabase si les clés publiques sont présentes, sinon mode démo. */
 import "server-only";
 import { isDemoMode } from "@/lib/env";
-import type { Competition } from "@/lib/domain/types";
+import { RANK_WINDOW_MS } from "@/lib/domain/ranking";
+import { buildSnapshot, type LiveSnapshot } from "@/lib/domain/snapshot";
+import type { Competition, CompetitionData } from "@/lib/domain/types";
 import { demoReader, demoWriter } from "./demo-source";
 import type { PodiumReader, PodiumWriter } from "./source";
 import { supabaseReader, supabaseWriter } from "./supabase-source";
@@ -19,4 +21,16 @@ export async function getCurrentCompetition(): Promise<Competition | null> {
   const all = await reader.listCompetitions();
   const now = Date.now();
   return all.find((c) => Date.parse(c.startsAt) <= now && now <= Date.parse(c.endsAt)) ?? all[0] ?? null;
+}
+
+/**
+ * Données d'une compétition + instantané du classement, avec le classement d'il y a
+ * une heure (leaderboard_at) pour les flèches ▲▼. Si cette lecture échoue, le
+ * classement s'affiche quand même, avec « — » à la place des variations.
+ */
+export async function loadLive(competitionId: string, now = Date.now()): Promise<{ data: CompetitionData; snapshot: LiveSnapshot } | null> {
+  const data = await reader.getCompetitionData(competitionId);
+  if (!data) return null;
+  const past = await reader.getRanksAt(competitionId, new Date(now - RANK_WINDOW_MS)).catch(() => null);
+  return { data, snapshot: buildSnapshot(data, now, past) };
 }
