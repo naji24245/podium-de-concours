@@ -30,9 +30,16 @@ async function createTeam(admin: Page, name: string) {
   await expect(admin.getByRole("status").filter({ hasText: `Équipe « ${name} » ajoutée.` })).toBeVisible();
 }
 
+/** Ouvre la page de modification (attend la navigation : « Nom de l'équipe » existe aussi sur /admin). */
+async function openEdit(admin: Page, name: string) {
+  await admin.getByRole("link", { name: `Modifier l'équipe ${name}` }).click();
+  await expect(admin).toHaveURL(/\/admin\/equipes\//);
+  await expect(admin.getByRole("heading", { level: 1 })).toContainText(name);
+}
+
 async function setStatus(admin: Page, name: string, label: RegExp) {
   await admin.goto("/admin");
-  await admin.getByRole("link", { name: `Modifier l'équipe ${name}` }).click();
+  await openEdit(admin, name);
   await admin.getByRole("radio", { name: label }).check();
   await admin.getByRole("button", { name: "Enregistrer les modifications" }).click();
   await expect(admin.getByRole("status").filter({ hasText: "enregistrée" })).toBeVisible();
@@ -96,7 +103,7 @@ test.describe("mode Supabase", () => {
     const name = unique("Test Gestion");
     await createTeam(page, name);
 
-    await page.getByRole("link", { name: `Modifier l'équipe ${name}` }).click();
+    await openEdit(page, name);
     const renamed = `${name} bis`;
     await page.getByLabel("Nom de l'équipe").fill(renamed);
     await page.getByRole("button", { name: "Enregistrer les modifications" }).click();
@@ -106,7 +113,7 @@ test.describe("mode Supabase", () => {
     await page.goto("/admin");
     await expect(page.getByRole("row").filter({ hasText: renamed })).toContainText("Inactive");
 
-    await page.getByRole("link", { name: `Modifier l'équipe ${renamed}` }).click();
+    await openEdit(page, renamed);
     await page.getByRole("button", { name: "Supprimer l'équipe…" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Supprimer définitivement" }).click();
     await expect(page.getByRole("status").filter({ hasText: `Équipe « ${renamed} » supprimée.` })).toBeVisible();
