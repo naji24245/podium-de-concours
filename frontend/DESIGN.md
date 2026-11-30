@@ -36,6 +36,8 @@ Concept : **le tableau des départs de nuit**. Le podium et les scores sont affi
   - Barlow Condensed pour les titres et les chiffres. Ses chiffres étroits et tabulaires sont ceux d'un panneau d'affichage.
   - Corps de 17 px, échelle d'environ 1,25.
 - **Principe de retenue.** Le seul élément spectaculaire est le panneau du podium. Le reste (tableau, fil, formulaires) est sobre, aligné à gauche, sans cartes décoratives.
+  - Passe de design du 30/11 : les exploits, les badges officiels et les équipes en attente étaient des grilles de cartes identiques, contraires à ce principe. Ils deviennent des listes « registre » (`.ledger`) séparées par un filet, comme le fil d'activité. Un exploit débloqué a un disque plein cerclé d'ambre ; un exploit à débloquer, un cercle pointillé. L'état reste écrit (« Débloqué » / « À débloquer »).
+  - Sur le panneau de la fiche équipe, l'évolution s'affiche dans la voix des autres chiffres (grands chiffres ambre) au lieu d'une pastille blanche, qui ressemblait à une case vide quand il n'y a pas encore d'historique ; ce cas est désormais écrit en toutes lettres.
 - **Mouvement.**
   - Au chargement, un seul moment orchestré : les marches montent dans l'ordre 2, 1, 3.
   - Les palettes basculent quand un chiffre change.

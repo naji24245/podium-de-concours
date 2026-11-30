@@ -110,8 +110,8 @@ export default async function TeamPage({ params }: Props) {
           </div>
           <div>
             <dt className="board__muted text-sm">Évolution sur 1 h</dt>
-            <dd className="m-0 mt-2 inline-block rounded bg-surface px-2 py-1">
-              <RankDelta delta={isRanked ? row.rankDelta : null} />
+            <dd className="m-0">
+              <RankDelta board delta={isRanked ? row.rankDelta : null} />
             </dd>
           </div>
         </dl>
@@ -184,21 +184,21 @@ export default async function TeamPage({ params }: Props) {
               Calculés automatiquement à partir du journal des points ; ils ne rapportent pas de points.{" "}
               {row.achievements.length} sur {ACHIEVEMENTS.length} débloqué{row.achievements.length > 1 ? "s" : ""}.
             </p>
-            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+            <ul className="ledger">
               {ACHIEVEMENTS.map((a) => {
                 const unlocked = row.achievements.includes(a.id);
                 return (
-                  <li key={a.id} className={`panel flex gap-3 ${unlocked ? "" : "border-dashed"}`}>
-                    <span
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${unlocked ? "bg-board text-board-amber" : "bg-surface-2 text-muted"}`}
-                    >
+                  <li key={a.id} className={unlocked ? "ledger__item" : "ledger__item ledger__item--locked"}>
+                    <span className={`ledger__icon ${unlocked ? "ledger__icon--on" : ""}`}>
                       <span className="block h-6 w-6">
                         <AchievementIcon id={a.id} />
                       </span>
                     </span>
-                    <span>
-                      <span className="block font-display text-xl font-bold">{a.name}</span>
-                      <span className={`tag mb-1 ${unlocked ? "!border-ink font-bold" : ""}`}>{unlocked ? "Débloqué" : "À débloquer"}</span>
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-baseline gap-x-3">
+                        <span className="font-display text-xl font-bold">{a.name}</span>
+                        <span className={unlocked ? "text-sm font-bold" : "text-sm text-muted"}>{unlocked ? "Débloqué" : "À débloquer"}</span>
+                      </span>
                       <span className="block text-sm">{a.rule}</span>
                     </span>
                   </li>
@@ -213,12 +213,12 @@ export default async function TeamPage({ params }: Props) {
             {activeBadges.length === 0 ? (
               <p>Aucun badge pour le moment.</p>
             ) : (
-              <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+              <ul className="ledger">
                 {activeBadges.map((tb) => {
                   const b = badgeById.get(tb.badgeId);
                   if (!b) return null;
                   return (
-                    <li key={tb.badgeId} className="panel">
+                    <li key={tb.badgeId} className="ledger__item ledger__item--plain">
                       <p className="m-0 font-display text-xl font-bold">{b.name}</p>
                       {b.description && <p className="m-0 text-sm">{b.description}</p>}
                       <p className="m-0 mt-2 text-sm text-muted">

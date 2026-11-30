@@ -16,9 +16,9 @@ export function WaitingTeams({ rows }: { rows: LiveRow[] }) {
       <p className="text-muted">
         Ces équipes n&apos;apparaissent pas encore au classement : elles n&apos;ont pas marqué, ou elles ne sont pas actives.
       </p>
-      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="ledger ledger--columns">
         {rows.map((row) => (
-          <li key={row.teamId} className="panel flex items-center gap-3 !py-3">
+          <li key={row.teamId} className="ledger__item items-center">
             <TeamAvatar name={row.name} color={row.color} />
             <span className="min-w-0">
               <Link href={`/equipes/${row.teamId}`} className="font-bold text-ink">

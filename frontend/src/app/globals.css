@@ -719,6 +719,75 @@ a:hover {
   font-weight: 400;
 }
 
+/* Variation sur le panneau sombre de la fiche équipe : même voix que les autres chiffres. */
+.delta-board {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--board-amber);
+}
+.delta-board--text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.4;
+  padding-top: 0.6rem;
+  color: var(--board-ink);
+}
+
+/* Liste « registre » : éléments séparés par un filet, sans cartes (principe de retenue). */
+.ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.ledger__item {
+  max-width: none;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.ledger__item--plain {
+  display: block;
+}
+.ledger__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 2px dashed var(--control);
+  color: var(--muted);
+}
+.ledger__icon--on {
+  /* Anneau plein (débloqué) contre anneau pointillé (à débloquer) ; l'état est aussi écrit. */
+  border: 2px solid var(--board-amber);
+  background: var(--board);
+  color: var(--board-amber);
+}
+@media (min-width: 40rem) {
+  .ledger--columns {
+    border-bottom: 0;
+    columns: 2;
+    column-gap: 2rem;
+  }
+  .ledger--columns .ledger__item {
+    break-inside: avoid;
+    border-bottom: 1px solid var(--line);
+    border-top: 0;
+  }
+}
+@media (min-width: 64rem) {
+  .ledger--columns {
+    columns: 3;
+  }
+}
+
 .meter {
   display: flex;
   align-items: center;
