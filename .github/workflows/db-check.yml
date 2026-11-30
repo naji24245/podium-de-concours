@@ -1,12 +1,16 @@
 # Vérifie le schéma à chaque push sur main et sur chaque pull request :
 # typecheck, types générés à jour, puis npm run db:check (Postgres 16 jetable via Docker,
 # disponible nativement sur les runners ubuntu-latest).
+# Placé à la racine du dépôt (GitHub ne lit que .github/ à la racine) ; tout s'exécute
+# dans backend/.
 name: Base de données
 
 on:
   push:
     branches: [main]
+    paths: ["backend/**", ".github/workflows/db-check.yml"]
   pull_request:
+    paths: ["backend/**", ".github/workflows/db-check.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +27,9 @@ jobs:
     timeout-minutes: 15
     env:
       LOCAL_DB_IMAGE: postgres:16-alpine
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v5
 
@@ -30,6 +37,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: backend/package-lock.json
 
       - name: Installer les dépendances
         run: npm ci
@@ -44,7 +52,7 @@ jobs:
         run: |
           npm run db:types
           git diff --exit-code -- src/types/database.ts \
-            || { echo "::error file=src/types/database.ts::Types obsolètes : lancez npm run db:types et commitez le résultat."; exit 1; }
+            || { echo "::error file=backend/src/types/database.ts::Types obsolètes : lancez npm run db:types et commitez le résultat."; exit 1; }
 
       - name: Migrations, seed et vérifications
         run: npm run db:check

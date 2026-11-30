@@ -1,0 +1,3124 @@
+@import "tailwindcss";
+
+/* Le thème sombre suit l'attribut data-theme (bouton) ou, à défaut, le système. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * « Le Direct » : la retransmission de la finale de la Nuit de l'Info.
+ * Jetons de couleur. Les blocs « tokens:light » et « tokens:dark » sont lus par
+ * scripts/check-contrast.mjs, qui vérifie chaque paire texte/fond (≥ 4.5:1) et
+ * composant/fond (≥ 3:1). Modifier une couleur ici : relancer npm run check:contrast.
+ * La scène (--stage…) reste sombre dans les deux thèmes : c'est le plateau du direct.
+ */
+:root {
+  /* tokens:light */
+  --bg: #edf0f9;
+  --surface: #ffffff;
+  --surface-2: #e1e6f4;
+  --ink: #0f1535;
+  --muted: #4a5276;
+  --line: #c6cce0;
+  --control: #5b6489;
+  --link: #2a3fd4;
+  --focus: #2a3fd4;
+  --up: #12703f;
+  --down: #b4231a;
+  --hot: #b0400c;
+  --on-link: #ffffff;
+  --on-down: #ffffff;
+  --stage: #12163a;
+  --stage-2: #1f2558;
+  --stage-ink: #f3f4ff;
+  --stage-muted: #b8bde6;
+  --flare: #ff8a4c;
+  --signal: #8fa3ff;
+  --gold: #f2c14e;
+  --silver: #cfd5e8;
+  --bronze: #e0915a;
+  --plinth-ink: #12163a;
+  /* Scène du direct (podium, fiches) : claire en thème clair, nuit en thème sombre. */
+  --scene: #e6ebfa;
+  --scene-2: #d9e0f5;
+  --scene-ink: #0f1535;
+  --scene-muted: #434c72;
+  --scene-gold: #8a5c00;
+  --scene-hot: #a63c0b;
+  --scene-focus: #2a3fd4;
+  --scene-dot: #2a3fd4;
+  --scene-glow: #ffffff;
+  --scene-beam: #ffffff;
+  /* /tokens:light */
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* tokens:dark */
+  --bg: #0a0d24;
+  --surface: #13183d;
+  --surface-2: #1d2353;
+  --ink: #eef0ff;
+  --muted: #a9b0d9;
+  --line: #2c3369;
+  --control: #8189be;
+  --link: #9db0ff;
+  --focus: #ff8a4c;
+  --up: #5fd99a;
+  --down: #ff8e86;
+  --hot: #ff8a4c;
+  --on-link: #12163a;
+  --on-down: #12163a;
+  --stage: #12163a;
+  --stage-2: #1f2558;
+  --stage-ink: #f3f4ff;
+  --stage-muted: #b8bde6;
+  --flare: #ff8a4c;
+  --signal: #8fa3ff;
+  --gold: #f2c14e;
+  --silver: #cfd5e8;
+  --bronze: #e0915a;
+  --plinth-ink: #12163a;
+  --scene: #12163a;
+  --scene-2: #1f2558;
+  --scene-ink: #f3f4ff;
+  --scene-muted: #b8bde6;
+  --scene-gold: #f2c14e;
+  --scene-hot: #ff8a4c;
+  --scene-focus: #ff8a4c;
+  --scene-dot: #8fa3ff;
+  --scene-glow: #8fa3ff;
+  --scene-beam: #f3f4ff;
+  /* /tokens:dark */
+  color-scheme: dark;
+}
+
+/* Copie du bloc sombre pour le réglage système (sans choix explicite). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0d24;
+    --surface: #13183d;
+    --surface-2: #1d2353;
+    --ink: #eef0ff;
+    --muted: #a9b0d9;
+    --line: #2c3369;
+    --control: #8189be;
+    --link: #9db0ff;
+    --focus: #ff8a4c;
+    --up: #5fd99a;
+    --down: #ff8e86;
+    --hot: #ff8a4c;
+    --on-link: #12163a;
+    --on-down: #12163a;
+    --scene: #12163a;
+    --scene-2: #1f2558;
+    --scene-ink: #f3f4ff;
+    --scene-muted: #b8bde6;
+    --scene-gold: #f2c14e;
+    --scene-hot: #ff8a4c;
+  --scene-hot: #ff8a4c;
+    --scene-focus: #ff8a4c;
+    --scene-dot: #8fa3ff;
+    --scene-glow: #8fa3ff;
+    --scene-beam: #f3f4ff;
+    color-scheme: dark;
+  }
+}
+
+:root {
+  /* Courbes et durées (skill animate) : jamais d'ease-in sur l'interface. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Coupe en biais des habillages de retransmission. */
+  --cut: 14px;
+  --slant: -12deg;
+  /* Bandeaux « à l'antenne » : nuit dans les deux thèmes (valeurs figées ici, avant que la scène
+     ne redéfinisse --stage). */
+  --onair: var(--stage);
+  --onair-ink: var(--stage-ink);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-link: var(--link);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-hot: var(--hot);
+  --color-stage: var(--stage);
+  --color-stage-2: var(--stage-2);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-muted: var(--stage-muted);
+  --color-flare: var(--flare);
+  --color-signal: var(--signal);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-display-face), "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* Titres : Anybody italique, étroite, comme un habillage télé. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 64%;
+    line-height: 1;
+    letter-spacing: 0;
+    word-spacing: 0.08em;
+    text-wrap: balance;
+  }
+  /* Échelle resserrée, cinq niveaux : titre de page 34→54 px, section 23→28 px, bloc 19 px,
+     texte 16 px, notes 13,6 px. Les titres de section sont nettement sous le titre de page. */
+  h1 {
+    font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3.4rem);
+    margin: 0 0 0.3em;
+  }
+  h2 {
+    font-size: clamp(1.45rem, 1.3rem + 0.5vw, 1.75rem);
+    margin: 1.6em 0 0.5em;
+  }
+  h3 {
+    font-size: 1.2rem;
+    margin: 1.4em 0 0.4em;
+  }
+  p {
+    margin: 0 0 1em;
+  }
+  ul,
+  ol {
+    margin: 0 0 1em;
+    padding-left: 1.4rem;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  :where(ul, ol):not([class]) > li + li {
+    margin-top: 0.35em;
+  }
+  p,
+  li {
+    max-width: 70ch;
+  }
+
+  a {
+    color: var(--link);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  /* Sur la scène sombre, l'anneau est orange dans les deux thèmes. */
+  .on-stage :focus-visible {
+    outline-color: var(--scene-focus);
+  }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -10rem;
+    z-index: 100;
+    padding: 0.75rem 1.1rem;
+    background: var(--flare);
+    color: var(--plinth-ink);
+    font-weight: 700;
+  }
+  .skip-link:focus {
+    top: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+  button,
+  a,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  /* ---------- Chiffres et voix « retransmission » ---------- */
+  .display {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 64%;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* L'utilitaire font-display de Tailwind ne pose que la famille : on lui donne la voix maison. */
+  .font-display {
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 72%;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--link);
+  }
+
+  /* Coupe en biais (coins haut-gauche et bas-droit), sur les blocs décoratifs uniquement. */
+  .cut {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+
+  /* ---------- En-tête : bandeau de régie, sombre dans les deux thèmes ---------- */
+  .site-header {
+    background: var(--stage);
+    color: var(--stage-ink);
+    border-bottom: 3px solid var(--flare);
+  }
+  .demo-banner {
+    margin: 0;
+    max-width: none;
+    padding: 0.35rem 1rem;
+    background: var(--surface-2);
+    color: var(--ink);
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  /* Téléphone : marque + thème sur une ligne, navigation pleine largeur dessous.
+     Ordinateur : une seule ligne (marque, navigation, thème à droite). */
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand theme" "nav nav";
+    align-items: center;
+    gap: 0 1rem;
+    padding-block: 0.25rem 0;
+  }
+  .site-header__inner > .brand {
+    grid-area: brand;
+  }
+  .site-header__inner > .nav {
+    grid-area: nav;
+  }
+  .site-header__theme {
+    grid-area: theme;
+  }
+  @media (min-width: 56rem) {
+    .site-header__inner {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand nav theme";
+      gap: 0 2rem;
+      padding-block: 0.5rem;
+    }
+  }
+  /* Thème sombre actif : bouton « allumé » (fond clair, texte nuit), l'état se voit sans le lire. */
+  .theme-toggle__switch {
+    position: relative;
+    flex: none;
+    width: 1.9rem;
+    height: 1.05rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+  }
+  .theme-toggle__switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+    transition: transform 200ms var(--ease-out);
+  }
+  .theme-toggle[aria-pressed="true"] .theme-toggle__switch::after {
+    transform: translateX(0.85rem);
+  }
+  @media (max-width: 39.99rem) {
+    .theme-toggle__switch {
+      display: none;
+    }
+  }
+  /* Thème sombre actif : l'interrupteur bascule et le contour s'éclaire ; même forme dans les deux thèmes. */
+  .site-header .theme-toggle[aria-pressed="true"]::before {
+    border-color: var(--flare);
+  }
+  .demo-banner__more {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .demo-banner__more {
+      display: inline;
+    }
+  }
+  /* Bouton de thème : icône seule sur téléphone (le nom « Thème sombre » reste lu). */
+  @media (max-width: 39.99rem) {
+    .theme-toggle {
+      padding-inline: 0.75rem;
+      min-width: 44px;
+    }
+    .theme-toggle__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    color: var(--stage-ink);
+    text-decoration: none;
+    line-height: 1;
+  }
+  .brand__name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 80%;
+    font-size: 1.25rem;
+    letter-spacing: 0;
+  }
+  @media (min-width: 40rem) {
+    .brand__name {
+      font-size: 1.45rem;
+    }
+  }
+  .brand__sub {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    color: var(--stage-muted);
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  .nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav li {
+    margin: 0;
+  }
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.7rem;
+    color: var(--stage-ink);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .nav li:first-child a {
+    padding-left: 0;
+  }
+  @media (max-width: 23.99rem) {
+    .nav a {
+      padding-inline: 0.5rem;
+      font-size: 0.95rem;
+    }
+  }
+  .nav li:first-child a::after {
+    left: 0;
+  }
+  .nav__rest {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .nav__rest {
+      display: inline;
+    }
+  }
+  /* Soulignement en biais : orange pour la page courante. */
+  .nav a::after {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 4px;
+    height: 4px;
+    transform: skewX(var(--slant)) scaleX(0);
+    transform-origin: left;
+    background: var(--stage-muted);
+    transition: transform 200ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav a:hover::after {
+      transform: skewX(var(--slant)) scaleX(1);
+    }
+  }
+  .nav a[aria-current="page"]::after {
+    transform: skewX(var(--slant)) scaleX(1);
+    background: var(--flare);
+  }
+  .site-header :focus-visible {
+    outline-color: var(--flare);
+  }
+
+  /* ---------- Boutons : fond en biais (le contour de focus reste rectangulaire) ---------- */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--on-link);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 140ms var(--ease-out);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--link);
+    border: 2px solid var(--link);
+    transform: skewX(var(--slant));
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover::before {
+      background: color-mix(in srgb, var(--link) 86%, var(--ink));
+    }
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+  }
+  .btn--ghost {
+    color: var(--ink);
+  }
+  .btn--ghost::before {
+    background: transparent;
+    border-color: var(--control);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--ghost:hover::before {
+      background: var(--surface-2);
+    }
+  }
+  /* Bouton fantôme posé sur la scène ou le bandeau sombre. */
+  .on-stage .btn--ghost,
+  .site-header .btn--ghost {
+    color: var(--stage-ink);
+  }
+  .on-stage .btn--ghost::before,
+  .site-header .btn--ghost::before {
+    border-color: var(--stage-muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .on-stage .btn--ghost:hover::before,
+    .site-header .btn--ghost:hover::before {
+      background: var(--stage-2);
+    }
+  }
+  .btn--danger {
+    color: var(--on-down);
+  }
+  .btn--danger::before {
+    background: var(--down);
+    border-color: var(--down);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--danger:hover::before {
+      background: color-mix(in srgb, var(--down) 86%, var(--ink));
+    }
+  }
+  .btn[disabled],
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* ---------- Champs ---------- */
+  .field {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .field label,
+  .field legend {
+    font-weight: 700;
+  }
+  .field .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 44px;
+    padding: 0.45rem 0.7rem;
+    border: 2px solid var(--control);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    transition: border-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .field input:hover,
+    .field select:hover,
+    .field textarea:hover {
+      border-color: var(--ink);
+    }
+  }
+  /* Boutons radio dessinés aux couleurs du site (cercle 20 px, point central quand choisi) */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .field .choice {
+    font-weight: 400;
+  }
+  .field input.choice__input {
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 400;
+  }
+  .choice__input {
+    appearance: none;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0;
+    border: 2px solid var(--control);
+    border-radius: 50%;
+    background: var(--surface);
+    transition: border-color 140ms ease, box-shadow 140ms var(--ease-out);
+    cursor: pointer;
+  }
+  .choice__input:checked {
+    border-color: var(--link);
+    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 10px var(--link);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover .choice__input:not(:checked) {
+      border-color: var(--ink);
+    }
+  }
+  .choice__input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* Couleur d'équipe : aperçu + pastilles */
+  .color-field {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .color-field__custom {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .color-field__code {
+    padding: 0.1rem 0.45rem;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .swatch {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35);
+  }
+  .swatch[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 5px var(--ink);
+  }
+
+  /* Les champs ne débordent jamais de leur panneau (un long libellé d'option élargissait la page). */
+  .field,
+  .field input,
+  .field select,
+  .field textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .field select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+      linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.15rem) 50%,
+      calc(100% - 0.8rem) 50%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+  .field input[type="color"] {
+    width: 4.5rem;
+    height: 44px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .field input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .field input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 2px;
+  }
+  .field input[type="color"]::-moz-color-swatch {
+    border: 0;
+    border-radius: 2px;
+  }
+  .field [aria-invalid="true"] {
+    border-color: var(--down);
+    border-width: 3px;
+  }
+  .field-error {
+    color: var(--down);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .field-error::before {
+    content: "Erreur : ";
+  }
+
+  .notice {
+    border: 2px solid var(--line);
+    border-left-width: 8px;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+  }
+  .notice--error {
+    border-color: var(--down);
+  }
+  .notice--success {
+    border-color: var(--up);
+  }
+
+  /* Panneau de régie : surface coupée en biais, filet d'accent en haut. */
+  .panel {
+    position: relative;
+    min-width: 0;
+    background: var(--surface);
+    padding: 1.1rem 1rem 1.25rem;
+    box-shadow: inset 0 3px 0 var(--link);
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  @media (min-width: 40rem) {
+    .panel {
+      padding: 1.4rem 1.6rem 1.6rem;
+    }
+  }
+  .panel h2 {
+    font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.75rem);
+    margin-top: 0;
+  }
+  /* Le panneau s'étire sur la hauteur de la rangée : le bouton d'envoi s'aligne en bas. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .panel__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+  }
+  .panel__title svg {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.4rem;
+    color: var(--on-link);
+    background: var(--link);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  .form-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .form-actions {
+    padding-top: 0.25rem;
+  }
+  /* Action de ligne (« Modifier ») : lien d'action avec pictogramme, cible de 44 px. */
+  .row-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    font-weight: 700;
+    color: var(--link);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .row-action svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row-action:hover {
+      text-decoration: underline;
+    }
+  }
+  /* Liste d'équipes de la régie sur téléphone */
+  .team-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface);
+    box-shadow: inset 0 3px 0 var(--link);
+  }
+  .team-list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.5rem 0.6rem 0.9rem;
+    border-top: 1px solid var(--line);
+    max-width: none;
+  }
+  .team-list > li:first-child {
+    border-top: 0;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    font-size: 0.85rem;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .tag--done {
+    border-color: var(--up);
+    color: var(--up);
+    font-weight: 700;
+  }
+
+  /* ---------- Scène du direct (classement, fiche équipe, 404) ----------
+     La scène suit le thème : nuit en sombre, plateau clair éclairé en clair. Les jetons
+     --stage* sont redéfinis ici à partir des jetons --scene* (vérifiés par check:contrast). */
+  .stage {
+    --stage: var(--scene);
+    --stage-2: var(--scene-2);
+    --stage-ink: var(--scene-ink);
+    --stage-muted: var(--scene-muted);
+    --stage-fade: 0px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--stage) calc(100% - var(--stage-fade)), var(--bg));
+    color: var(--stage-ink);
+  }
+  /* Lumière : halo au zénith, trois faisceaux. Statiques, purement décoratifs ; ils s'éteignent
+     vers le bas (masque) pour ne jamais traverser le podium ni marquer la fin de la scène. */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 78%);
+    background:
+      radial-gradient(55% 60% at 50% 0%, color-mix(in srgb, var(--scene-glow) 32%, transparent), transparent 70%),
+      conic-gradient(from 168deg at 50% -10%, transparent 0deg, color-mix(in srgb, var(--scene-beam) 10%, transparent) 6deg, transparent 13deg),
+      conic-gradient(from 150deg at 18% -10%, transparent 0deg, color-mix(in srgb, var(--flare) 12%, transparent) 7deg, transparent 15deg),
+      conic-gradient(from 195deg at 82% -10%, transparent 0deg, color-mix(in srgb, var(--signal) 16%, transparent) 7deg, transparent 15deg);
+  }
+  /* Thème clair : le plateau est éclairé par le haut (blanc), les faisceaux sont plus francs. */
+  :root:not([data-theme="dark"]) .stage::before {
+    background:
+      radial-gradient(60% 70% at 50% 0%, rgb(255 255 255 / 0.95), transparent 70%),
+      radial-gradient(40% 50% at 50% 55%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%),
+      linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--signal) 10%, transparent));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .stage::before {
+      background:
+        radial-gradient(55% 60% at 50% 0%, color-mix(in srgb, var(--scene-glow) 32%, transparent), transparent 70%),
+        conic-gradient(from 168deg at 50% -10%, transparent 0deg, color-mix(in srgb, var(--scene-beam) 10%, transparent) 6deg, transparent 13deg),
+        conic-gradient(from 150deg at 18% -10%, transparent 0deg, color-mix(in srgb, var(--flare) 12%, transparent) 7deg, transparent 15deg),
+        conic-gradient(from 195deg at 82% -10%, transparent 0deg, color-mix(in srgb, var(--signal) 16%, transparent) 7deg, transparent 15deg);
+    }
+  }
+  /* Trame de balayage très discrète (thème sombre seulement : en clair, elle salit le plateau). */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--scene-beam) 3%, transparent) 3px 4px);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    pointer-events: none;
+  }
+  :root:not([data-theme="dark"]) .stage::after {
+    background: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .stage::after {
+      background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--scene-beam) 3%, transparent) 3px 4px);
+    }
+  }
+  .stage a:not(.btn) {
+    color: var(--stage-ink);
+  }
+  .stage__muted {
+    color: var(--stage-muted);
+  }
+  .stage__inner {
+    padding-block: 1.5rem 0;
+  }
+  @media (min-width: 40rem) {
+    .stage__inner {
+      padding-block: 2.25rem 0;
+    }
+  }
+  .stage h1,
+  .stage h2 {
+    color: var(--stage-ink);
+  }
+  /* Scène du classement : elle se fond dans la page sous le podium (pas de bord net). */
+  /* Toutes les scènes se fondent dans la page (plus de bord net) ; celle du classement plus longuement. */
+  .stage:not(.stage--fill) {
+    --stage-fade: 2.5rem;
+  }
+  .stage.stage--live {
+    --stage-fade: 5rem;
+  }
+  .stage--live .stage__inner {
+    padding-block: 1rem 2.5rem;
+  }
+  @media (min-width: 40rem) {
+    .stage--live .stage__inner {
+      padding-block: 1.25rem 3rem;
+    }
+  }
+
+  /* En-tête du classement : titre et compétition sur une ligne (ordinateur), puis la barre du direct. */
+  .live-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+  }
+  /* Le podium est le héros : le titre de page reste un titre d'habillage, pas une affiche. */
+  .live-head__title {
+    margin: 0;
+    font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+  }
+  .live-head__meta {
+    margin: 0;
+    font-size: 0.9rem;
+    max-width: none;
+  }
+  @media (min-width: 64rem) {
+    .live-head__meta {
+      text-align: right;
+    }
+  }
+
+  /* Barre de contexte du direct : une ligne fine, état à gauche, contrôles à droite. */
+  .live-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.75rem;
+    padding: 0.25rem 0.25rem 0.25rem 0;
+    border-block: 1px solid color-mix(in srgb, var(--stage-muted) 28%, transparent);
+    font-size: 0.9rem;
+  }
+  .live-bar .live-pill {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .live-bar__pause {
+    margin-left: auto;
+  }
+  /* Bouton d'annonces activé : fond plein, l'état se voit sans le lire. */
+  /* Bouton d'annonces activé : contour accentué et fond teinté (l'icône change aussi). Utilitaire :
+     il ne doit jamais peser plus que le podium. */
+  .live-bar__toggle[aria-pressed="true"]::before,
+  .live-bar__toggle[aria-pressed="true"]:hover::before {
+    background: color-mix(in srgb, var(--scene-hot) 12%, transparent);
+    border-color: var(--scene-hot);
+  }
+  /* Téléphone : pastille puis les deux boutons en icônes, sur une seule ligne. */
+  @media (max-width: 39.99rem) {
+    .live-bar {
+      flex-wrap: wrap;
+      gap: 0.25rem 0.35rem;
+      padding-right: 0;
+    }
+    .live-bar .live-pill {
+      flex: 0 1 auto;
+      font-size: 0.8rem;
+      padding-inline: 0.45rem 0.6rem;
+    }
+    .live-bar__pause,
+    .live-bar__toggle {
+      flex: none;
+      min-width: 44px;
+      padding-inline: 0.6rem;
+      gap: 0.35rem;
+      font-size: 0.8125rem;
+    }
+    .live-bar__pause {
+      margin-left: auto;
+    }
+    /* Nom complet lu, libellé court visible (contenu dans le nom : WCAG 2.5.3). */
+    .live-bar__btn-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .live-head__dates {
+      display: none;
+    }
+    .live-pill__full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 40rem) {
+    .live-pill__short,
+    .live-bar__btn-short {
+      display: none;
+    }
+  }
+  .btn--sm {
+    min-height: 44px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  /* Pastille d'état du direct */
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.2rem 0.8rem 0.2rem 0.6rem;
+    background: var(--stage-2);
+    color: var(--stage-ink);
+    font-weight: 700;
+    line-height: 1.35;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .live-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--stage-muted);
+    flex: none;
+  }
+  .live-dot--live {
+    background: var(--flare);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--flare) 35%, transparent);
+  }
+  .live-dot--demo {
+    background: var(--scene-dot);
+  }
+
+  /* ---------- Podium ----------
+     Zone du podium : une bande réservée en haut accueille le bandeau « nouveau leader »
+     (il ne recouvre jamais une équipe), puis les trois marches posées sur le sol éclairé. */
+  .podium-zone {
+    position: relative;
+    padding-top: 4rem;
+  }
+  @media (min-width: 48rem) {
+    .podium-zone {
+      padding-top: 4.75rem;
+    }
+  }
+  /* Sol du plateau : une ellipse éclairée sur laquelle les marches sont posées (plus de reflets
+     marche par marche, qui faisaient croire à un podium coupé). */
+  .podium {
+    position: relative;
+  }
+  .podium::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1.6rem;
+    z-index: -1;
+    width: 118%;
+    height: 3.2rem;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--gold) 38%, transparent), transparent),
+      radial-gradient(closest-side, color-mix(in srgb, var(--scene-glow) 22%, transparent) 60%, transparent);
+    pointer-events: none;
+  }
+  /* Ligne d'horizon : le bord avant du plateau, filet lumineux sous les marches. */
+  .podium::before {
+    content: "";
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--gold) 70%, transparent) 30%, color-mix(in srgb, var(--gold) 70%, transparent) 70%, transparent);
+    pointer-events: none;
+  }
+  .podium {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 0.35rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 48rem) {
+    .podium {
+      gap: 0.75rem;
+      max-width: 60rem;
+      margin-inline: auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+  .podium > li {
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+  .podium__place--1 {
+    --metal: var(--gold);
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    /* Le nouveau leader vole au premier plan quand il change de marche. */
+    z-index: 2;
+  }
+  .podium__place--2 {
+    --metal: var(--silver);
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .podium__place--3 {
+    --metal: var(--bronze);
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .podium__team {
+    position: relative;
+    z-index: 1; /* au-dessus des marches pendant un changement de place */
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    /* Posé sur l'arête éclairée de la marche (12 px de dessus en perspective + 6 px d'air). */
+    padding: 0 0.1rem 1.1rem;
+    min-width: 0;
+    width: 100%;
+  }
+  .podium__avatar {
+    margin-bottom: 0.25rem;
+  }
+  @media (min-width: 48rem) {
+    .podium__team {
+      gap: 0.25rem;
+      padding-bottom: 1.2rem;
+    }
+    .podium__avatar {
+      margin-bottom: 0.5rem;
+    }
+  }
+  .podium__crown {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--gold);
+    margin-bottom: -0.15rem;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 70%, transparent));
+  }
+  :root:not([data-theme="dark"]) .podium__crown {
+    color: #d9a22c;
+    filter: drop-shadow(0 3px 6px rgb(125 79 0 / 0.35));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .podium__crown {
+      color: var(--gold);
+      filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 70%, transparent));
+    }
+  }
+  @media (min-width: 48rem) {
+    .podium__crown {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+  /* Une seule voix typographique : Anybody italique étroite, même largeur à toutes les places ;
+     seule la taille dit le rang. */
+  /* Nom sur une ligne à toutes les largeurs (troncature au besoin, le nom complet reste le nom du lien). */
+  /* Noms : police d'affichage droite (pas italique), assez large pour être lue ; même famille que
+     les scores, comme sur une tour de chronométrage. Téléphone : deux lignes réservées (pas de saut). */
+  .podium__name {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 2.3em;
+    padding-inline: 0.15em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 78%;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    text-decoration: none;
+  }
+  .podium__place--1 .podium__name {
+    font-size: 1.0625rem;
+  }
+  @media (min-width: 48rem) {
+    .podium__name {
+      display: block;
+      min-height: 0;
+      font-size: 1.3125rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .podium__place--1 .podium__name {
+      font-size: 1.75rem;
+    }
+  }
+  .podium__name:hover {
+    text-decoration: underline;
+  }
+  .podium__score {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+  }
+  .podium__points {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 72%;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--stage-ink);
+  }
+  .podium__place--1 .podium__points {
+    color: var(--scene-gold);
+    font-size: 1.75rem;
+  }
+  @media (min-width: 48rem) {
+    .podium__points {
+      font-size: 2.25rem;
+    }
+    .podium__place--1 .podium__points {
+      font-size: 3.5rem;
+    }
+  }
+  .podium__unit {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--stage-muted);
+  }
+  /* Écart au leader, gravé sur la face de la marche (encre de marche sur métal, ≥ 4,5:1). */
+  .podium__gap {
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--plinth-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .podium__gap {
+      animation: fade-in 300ms ease both;
+    }
+  }
+  @media (min-width: 48rem) {
+    .podium__gap {
+      margin-top: 0.35rem;
+      font-size: 0.875rem;
+    }
+  }
+  .podium__empty {
+    color: var(--stage-muted);
+    font-weight: 600;
+  }
+  /* Place vide : silhouette d'écusson en pointillés, à la taille d'un avatar. */
+  .podium__ghost {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px dashed color-mix(in srgb, var(--stage-muted) 70%, transparent);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  @media (min-width: 48rem) {
+    .podium__ghost {
+      width: 3.75rem;
+      height: 3.75rem;
+    }
+  }
+  /* Cadre métal autour de l'avatar : relie l'équipe à sa marche. Le 1er est nettement plus grand. */
+  .podium__avatar {
+    display: inline-grid;
+    padding: 3px;
+    background: var(--metal);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--metal) 45%, transparent));
+  }
+  .podium .avatar--lg {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
+  }
+  .podium__place--1 .avatar--lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.4rem;
+  }
+  @media (min-width: 48rem) {
+    .podium .avatar--lg {
+      width: 4rem;
+      height: 4rem;
+      font-size: 1.5rem;
+    }
+    .podium__place--1 .avatar--lg {
+      width: 7rem;
+      height: 7rem;
+      font-size: 2.75rem;
+    }
+  }
+
+  /* Marches : face avant en dégradé métal, dessus en perspective, arête éclairée. */
+  .plinth {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding-block: 0.6rem 0.5rem;
+    color: var(--plinth-ink);
+    transform-origin: bottom;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.8),
+      inset -12px 0 0 rgb(18 22 58 / 0.14),
+      inset 0 -18px 30px -18px rgb(18 22 58 / 0.35),
+      0 -10px 30px -6px color-mix(in srgb, var(--metal) 55%, transparent);
+  }
+  /* Thème clair : la marche se détache du plateau clair par une ombre portée bleutée, pas un contour. */
+  :root:not([data-theme="dark"]) .plinth {
+    box-shadow:
+      inset 0 2px 0 #fff,
+      inset -12px 0 0 rgb(18 22 58 / 0.12),
+      inset 0 -18px 30px -18px rgb(18 22 58 / 0.3),
+      0 24px 40px -14px color-mix(in srgb, var(--metal-shade) 55%, transparent),
+      0 -8px 28px -8px color-mix(in srgb, var(--metal) 70%, transparent);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .plinth {
+      box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 0.8),
+        inset -12px 0 0 rgb(18 22 58 / 0.14),
+        inset 0 -18px 30px -18px rgb(18 22 58 / 0.35),
+        0 -10px 30px -6px color-mix(in srgb, var(--metal) 55%, transparent);
+    }
+  }
+  .podium__place--1 {
+    --metal-shade: #b07a10;
+  }
+  .podium__place--2 {
+    --metal-shade: #4a5580;
+  }
+  .podium__place--3 {
+    --metal-shade: #9a5225;
+  }
+  /* Thème clair : l'argent est plus soutenu, sinon il se fond dans le plateau clair. */
+  :root:not([data-theme="dark"]) .podium__place--2 .plinth {
+    background: linear-gradient(160deg, #eef1fa, #bcc4dc 50%, #8b95b5);
+  }
+  /* Thème sombre : argent plafonné, pour que l'or reste l'objet le plus lumineux. */
+  :root[data-theme="dark"] .podium__place--2 .plinth {
+    background: linear-gradient(160deg, #dfe4f2, #c3cadf 50%, #8e97b3);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .podium__place--2 .plinth {
+      background: linear-gradient(160deg, #dfe4f2, #c3cadf 50%, #8e97b3);
+    }
+  }
+  /* Thème clair : le sol est une ombre bleu nuit douce, pas une lueur (invisible sur fond clair). */
+  :root:not([data-theme="dark"]) .podium::after {
+    background:
+      radial-gradient(closest-side, rgb(18 22 58 / 0.16), transparent),
+      radial-gradient(closest-side, color-mix(in srgb, var(--gold) 30%, transparent) 40%, transparent);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .podium::after {
+      background:
+        radial-gradient(closest-side, color-mix(in srgb, var(--gold) 38%, transparent), transparent),
+        radial-gradient(closest-side, color-mix(in srgb, var(--scene-glow) 22%, transparent) 60%, transparent);
+    }
+  }
+  /* Dessus de la marche, en perspective (plus clair que la face). */
+  .plinth::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 12px;
+    background: inherit;
+    filter: brightness(1.22);
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  }
+  /* Halo derrière l'équipe en tête. */
+  .podium__place--1::before {
+    content: "";
+    position: absolute;
+    left: -25%;
+    right: -25%;
+    top: -14%;
+    height: 80%;
+    z-index: -1;
+    background: radial-gradient(50% 50% at 50% 45%, color-mix(in srgb, var(--gold) 45%, transparent), transparent 72%);
+    pointer-events: none;
+  }
+  .plinth__rank {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 60%;
+    font-size: 2.4rem;
+    line-height: 0.9;
+  }
+  .plinth__label {
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .podium__place--1 .plinth {
+    background: linear-gradient(160deg, #ffe08a, var(--gold) 45%, #d9a22c);
+    height: 7rem;
+  }
+  .podium__place--2 .plinth {
+    background: linear-gradient(160deg, #f8f9fe, var(--silver) 50%, #a4adc8);
+    height: 5.25rem;
+  }
+  .podium__place--3 .plinth {
+    background: linear-gradient(160deg, #f6bd92, var(--bronze) 50%, #c2733d);
+    height: 4.25rem;
+  }
+  .podium__place--3 .plinth__rank,
+  .podium__place--2 .plinth__rank {
+    font-size: 2rem;
+  }
+  @media (min-width: 48rem) {
+    .plinth {
+      padding-block: 0.75rem 0.8rem;
+    }
+    .plinth__rank {
+      font-size: 6.5rem;
+    }
+    .podium__place--3 .plinth__rank,
+    .podium__place--2 .plinth__rank {
+      font-size: 4.25rem;
+    }
+    .plinth__label {
+      font-size: 0.8125rem;
+    }
+    .podium__place--1 .plinth {
+      height: 11.5rem;
+    }
+    .podium__place--2 .plinth {
+      height: 8rem;
+    }
+    .podium__place--3 .plinth {
+      height: 6.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Entrée orchestrée (une fois) : les marches montent 2, 1, 3, les équipes arrivent, un reflet balaie l'or. */
+    .podium--animate .plinth {
+      animation: plinth-rise 650ms var(--ease-out) backwards;
+    }
+    .podium--animate .podium__place--2 .plinth {
+      animation-delay: 80ms;
+    }
+    .podium--animate .podium__place--1 .plinth {
+      animation-delay: 220ms;
+    }
+    .podium--animate .podium__place--3 .plinth {
+      animation-delay: 360ms;
+    }
+    .podium--animate .podium__team {
+      animation: team-in 500ms var(--ease-out) backwards;
+    }
+    .podium--animate .podium__place--2 .podium__team {
+      animation-delay: 380ms;
+    }
+    .podium--animate .podium__place--1 .podium__team {
+      animation-delay: 520ms;
+    }
+    .podium--animate .podium__place--3 .podium__team {
+      animation-delay: 660ms;
+    }
+    .podium--animate .podium__place--1 .plinth::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%) no-repeat;
+      background-size: 300% 100%;
+      animation: shine 900ms var(--ease-in-out) 900ms both;
+    }
+    /* La couronne tombe sur la tête du leader : à l'entrée, puis à chaque nouveau leader (bloc recréé). */
+    .podium__crown {
+      animation: crown-drop 650ms var(--ease-out) 380ms both;
+    }
+    .podium--animate .podium__crown {
+      animation-delay: 950ms;
+    }
+    /* Équipe qui change de marche sans prendre la tête : elle réapparaît après le vol du leader. */
+    .podium__team--arrive {
+      animation: fade-in 350ms ease 600ms backwards;
+    }
+    /* Nouveau leader : seuls l'avatar et la couronne volent ; nom et score apparaissent à l'arrivée. */
+    .podium__team--lead .podium__name,
+    .podium__team--lead .podium__score {
+      animation: fade-in 280ms ease 520ms backwards;
+    }
+    /* Nouveau leader : un éclat balaie la marche d'or pendant que l'équipe y vole. */
+    .plinth__flash {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.85) 50%, transparent 70%) no-repeat;
+      background-size: 300% 100%;
+      animation: shine 800ms var(--ease-in-out) 200ms both;
+      pointer-events: none;
+    }
+    @keyframes plinth-rise {
+      from {
+        transform: scaleY(0.04);
+      }
+    }
+    @keyframes team-in {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+    }
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes crown-drop {
+      from {
+        opacity: 0;
+        transform: translateY(-26px) rotate(-14deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(3px) rotate(4deg);
+      }
+      to {
+        transform: none;
+      }
+    }
+    @keyframes shine {
+      from {
+        background-position: 100% 0;
+      }
+      to {
+        background-position: 0 0;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .podium--animate .podium__team {
+      animation: fade-in 300ms ease both;
+    }
+    .plinth__flash {
+      display: none;
+    }
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* ---------- Avatars : écussons coupés en biais (décoratifs) ---------- */
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 90%;
+    font-size: 1rem;
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  .avatar--lg {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 1.45rem;
+  }
+  @media (min-width: 48rem) {
+    .avatar--lg {
+      width: 5rem;
+      height: 5rem;
+      font-size: 1.9rem;
+    }
+  }
+  .avatar--xl {
+    width: 5.5rem;
+    height: 5.5rem;
+    font-size: 2.2rem;
+  }
+  @media (min-width: 48rem) {
+    .avatar--xl {
+      width: 7.5rem;
+      height: 7.5rem;
+      font-size: 3rem;
+    }
+  }
+
+  /* ---------- Tour de chronométrage (tableau de classement) ---------- */
+  .table-scroll {
+    /* positionné : les textes .sr-only (absolus) restent dans la zone défilable */
+    position: relative;
+    overflow-x: auto;
+    background: var(--surface);
+    /* Surface posée, comme les lignes du classement (plus de filet bleu en tête). */
+    box-shadow: 0 1px 1px rgb(15 21 53 / 0.05), 0 10px 24px -16px rgb(30 40 120 / 0.35);
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table caption {
+    text-align: left;
+    padding: 1rem 1rem 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 64%;
+    font-size: 1.5rem;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    vertical-align: middle;
+    border-top: 1px solid var(--line);
+  }
+  .data-table thead th {
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+    border-top: 0;
+  }
+  .data-table tbody th {
+    font-weight: 400;
+  }
+  .data-table .num {
+    text-align: right;
+  }
+  /* Liseré à la couleur de l'équipe, comme une tour de chronométrage. */
+  .data-table tbody tr {
+    position: relative;
+    box-shadow: inset 6px 0 0 var(--team-edge, var(--team, transparent));
+  }
+  /* Sur fond nuit, les couleurs d'équipe sombres disparaissent : le liseré est éclairci. */
+  :root[data-theme="dark"] .data-table tbody tr {
+    --team-edge: color-mix(in srgb, var(--team, transparent) 70%, white);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .data-table tbody tr {
+      --team-edge: color-mix(in srgb, var(--team, transparent) 70%, white);
+    }
+  }
+  /* Dépliant « Comment débloquer les exploits ? » : bouton secondaire avec pictogramme */
+  .disclosure {
+    margin-top: 1rem;
+  }
+  /* Même forme que les boutons fantômes (fond en biais), pas un rectangle à part. */
+  .disclosure > summary {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.4rem 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .disclosure > summary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2px solid var(--control);
+    transform: skewX(var(--slant));
+    transition: background-color 160ms ease;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary svg {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform 200ms var(--ease-out);
+  }
+  .disclosure[open] > summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .disclosure > summary:hover::before {
+      background: var(--surface-2);
+    }
+  }
+  .disclosure__body {
+    margin-top: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+  }
+  .data-table tr.is-updated {
+    background: color-mix(in srgb, var(--signal) 18%, var(--surface));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .data-table tbody tr {
+      transition: background-color 600ms ease;
+    }
+    /* Balayage lumineux une fois sur la ligne mise à jour */
+    .data-table tr.is-updated > :first-child {
+      background-image: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--signal) 45%, transparent) 50%, transparent 80%);
+      background-size: 300% 100%;
+      animation: row-sweep 900ms var(--ease-out) both;
+    }
+    @keyframes row-sweep {
+      from {
+        background-position: 100% 0;
+      }
+      to {
+        background-position: 0 0;
+      }
+    }
+  }
+
+  /* Badge de rang : parallélogramme, métal pour le top 3 */
+  /* Badge de rang : parallélogramme. Métal plein pour le top 3, simple contour au-delà :
+     les trois premiers restent les plus lourds visuellement. */
+  .rank-badge {
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.6rem;
+    height: 2.2rem;
+    padding-inline: 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 64%;
+    font-size: 1.4rem;
+    color: var(--muted);
+  }
+  .rank-badge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1.5px solid var(--control);
+    transform: skewX(var(--slant));
+  }
+  .rank-badge--1,
+  .rank-badge--2,
+  .rank-badge--3 {
+    color: var(--plinth-ink);
+    font-size: 1.5rem;
+  }
+  .rank-badge--1::before {
+    border: 0;
+    background: var(--gold);
+  }
+  .rank-badge--2::before {
+    border: 0;
+    background: var(--silver);
+  }
+  .rank-badge--3::before {
+    border: 0;
+    background: var(--bronze);
+  }
+  .team-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 11rem;
+  }
+  .team-cell a {
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .team-cell a:hover {
+    text-decoration: underline;
+  }
+
+  /* Variation de rang : étiquette en biais, texte toujours écrit */
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .delta--up,
+  .delta--down {
+    padding: 0.05rem 0.6rem 0.05rem 0.7rem;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  }
+  .delta--up {
+    color: var(--up);
+  }
+  .delta--down {
+    color: var(--down);
+  }
+  .delta--same,
+  .delta--none {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .delta--pop {
+      animation: pop 320ms var(--ease-out) both;
+    }
+    @keyframes pop {
+      from {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Variation sur la scène de la fiche équipe */
+  /* Variation sur le bandeau de la fiche : pastille de tendance, plus discrète que le rang. */
+  .delta-board {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.9rem 0.25rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 80%;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--stage-ink);
+    background: var(--stage-2);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .delta-board--text {
+    font-family: var(--font-body);
+    font-style: normal;
+    font-weight: 400;
+    font-stretch: 100%;
+    font-size: 1rem;
+    line-height: 1.4;
+    padding: 0;
+    background: none;
+    clip-path: none;
+    margin-top: 0.7rem;
+    color: var(--stage-ink);
+  }
+
+  /* Jauge d'avancement : barre segmentée en biais (rappel visuel, la valeur est écrite) */
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 11rem;
+  }
+  /* Barre pleine et fine, sans contour, identique partout (la valeur est écrite à côté). Le fond de
+     piste reste visible à 3:1 grâce au contraste de --control sur la surface. */
+  .meter__track {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    background: color-mix(in srgb, var(--control) 35%, var(--surface));
+    overflow: hidden;
+  }
+  .meter__fill {
+    height: 100%;
+    background: var(--link);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .meter__fill {
+      animation: meter-fill 700ms var(--ease-out) 200ms both;
+    }
+    @keyframes meter-fill {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+  .meter__value {
+    line-height: 1;
+    min-width: 3.2em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- État vide : carte avec pictogramme, titre et phrase d'aide ---------- */
+  .empty-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1.4rem;
+    background: var(--surface);
+    box-shadow: inset 0 3px 0 var(--signal), 0 10px 30px -18px rgb(15 21 53 / 0.35);
+  }
+  .empty-card__icon {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.5rem;
+    color: var(--link);
+    background: var(--surface-2);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  .empty-card__title {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 72%;
+    font-size: 1.45rem;
+    line-height: 1.1;
+  }
+
+  /* Exploits dans le tableau : pictogrammes à côté du nom */
+  .achievement-icons {
+    display: inline-flex;
+    gap: 0.2rem;
+    margin-left: 0.5rem;
+    vertical-align: -0.2em;
+  }
+  .achievement-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0.2rem;
+    color: var(--hot);
+    background: color-mix(in srgb, var(--hot) 12%, var(--surface));
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  @media (max-width: 39.99rem) {
+    .team-cell {
+      position: relative;
+      min-width: 9.5rem;
+    }
+    .team-cell .achievement-icons {
+      position: absolute;
+      left: 1.5rem;
+      bottom: -0.45rem;
+      margin: 0;
+    }
+    .team-cell .achievement-icon {
+      width: 1.15rem;
+      height: 1.15rem;
+      padding: 0.12rem;
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+    .data-table--live th,
+    .data-table--live td {
+      padding-block: 0.55rem;
+    }
+    .data-table--live .team-cell a {
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
+  }
+  /* ---------- Sous la scène : classement complet + colonne latérale (fil, équipes en attente) ----------
+     Ordinateur : tableau à gauche, colonne de 21rem à droite (comme le classement latéral des sites
+     e-sport). Téléphone : une colonne, le classement d'abord. */
+  .board-layout {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 0.5rem 4rem;
+  }
+  @media (min-width: 64rem) {
+    .board-layout {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      gap: 2.5rem;
+    }
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.9rem;
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+  .section-head__aside {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Lignes du classement : chaque ligne est une surface posée sur la page (pas une dalle à filets). */
+  .board {
+    --row-shadow: 0 1px 1px rgb(15 21 53 / 0.05), 0 8px 18px -12px rgb(30 40 120 / 0.3);
+  }
+  :root[data-theme="dark"] .board {
+    --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .board {
+      --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+    }
+  }
+  .board .table-scroll {
+    background: none;
+    box-shadow: none;
+    /* place pour l'ombre des lignes et l'anneau de focus */
+    padding: 0 4px 8px;
+    margin-inline: -4px;
+  }
+  .data-table--live {
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    margin-top: -4px;
+  }
+  .data-table--live thead th {
+    padding: 0.25rem 0.75rem 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .data-table--live tbody tr {
+    box-shadow: var(--row-shadow);
+  }
+  .data-table--live tbody td,
+  .data-table--live tbody th {
+    height: 3.5rem;
+    padding-block: 0.4rem;
+    border-top: 0;
+    background: var(--surface);
+  }
+  .data-table--live tbody tr.is-updated > * {
+    background-color: color-mix(in srgb, var(--signal) 18%, var(--surface));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .data-table--live tbody tr:hover > * {
+      background-color: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+    }
+  }
+  .data-table--live th:first-child,
+  .data-table--live td:first-child {
+    width: 4rem;
+    padding-left: 0.9rem;
+  }
+  .data-table--live tbody tr > :nth-child(3) {
+    width: 5.5rem;
+  }
+  .data-table--live tbody tr > :nth-child(4),
+  .data-table--live tbody tr > :nth-child(5) {
+    width: 5.5rem;
+  }
+  /* Écart au 1er : petit, à droite, à côté des points (tour de chronométrage). */
+  .gap-cell {
+    font-size: 0.875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .data-table--live .team-cell {
+    min-width: 10rem;
+    white-space: nowrap;
+  }
+  .done-cell {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .done-cell__of {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  /* Jauge du tableau : barre pleine et fine, sans contour (la valeur est écrite à côté). */
+  .data-table--live .meter {
+    min-width: 0;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+  }
+  /* Évolution : une seule forme (pastille en biais) pour toutes les valeurs, « = » compris. */
+  /* Stable : un simple « = » discret ; seules les vraies variations ont une pastille. */
+  .data-table--live .delta--same {
+    padding-left: 0.7rem;
+  }
+  .data-table--live .meter__track {
+    height: 6px;
+    background: var(--surface-2);
+    box-shadow: none;
+    transform: none;
+  }
+  .data-table--live .meter__fill {
+    background: var(--link);
+  }
+  /* Points : même voix que le podium (affichage italique), chiffres tabulaires alignés à droite. */
+  .points-cell {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 78%;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.375rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .table-note {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .table-note p {
+    margin: 0;
+    max-width: 90ch;
+  }
+
+  /* Téléphone : liste de lignes-surfaces de 56 px. */
+  .rank-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rank-list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3.5rem;
+    max-width: none;
+    padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+    background: var(--surface);
+    box-shadow: var(--row-shadow);
+  }
+  .rank-list > li.is-updated {
+    background: color-mix(in srgb, var(--signal) 18%, var(--surface));
+  }
+  .rank-list .rank-badge {
+    min-width: 2.2rem;
+    height: 2rem;
+    font-size: 1.3rem;
+  }
+  .rank-list .team-cell {
+    min-width: 0;
+    gap: 0.6rem;
+  }
+  /* Exploits en ligne après le nom (pas en pastille sur le coin de l'avatar). */
+  .rank-list .team-cell .achievement-icons {
+    position: static;
+    margin-left: 0.35rem;
+  }
+  .rank-list .team-cell .achievement-icon {
+    box-shadow: none;
+  }
+  .rank-list .team-cell a {
+    line-height: 1.2;
+  }
+  .rank-list .avatar {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 0.85rem;
+  }
+  .rank-list__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.4rem;
+    margin-top: 0.1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .rank-list__meta .delta--up,
+  .rank-list__meta .delta--down {
+    padding-block: 0;
+  }
+  .rank-list .points-cell {
+    font-size: 1.3rem;
+  }
+
+  /* Pied du tableau : règle de départage sur une ligne, légende repliable à droite. */
+  .table-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .table-foot .table-note {
+    margin: 0;
+    flex: 1 1 18rem;
+    padding-top: 0.6rem;
+  }
+  .table-foot .disclosure {
+    margin-top: 0;
+    margin-right: 4px; /* le fond en biais déborde de 4 px */
+  }
+  .table-foot .disclosure[open] {
+    flex-basis: 100%;
+  }
+  .legend-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0 0 1rem;
+  }
+  .legend-list dt {
+    font-weight: 700;
+  }
+  .legend-list dd {
+    margin: 0;
+  }
+  .legend-title {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+  .board-side .side-card {
+    margin-top: 2rem;
+  }
+  .feed-more {
+    margin-top: 0.75rem;
+  }
+
+  /* ---------- Exploits ---------- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.6rem 0.1rem 0.45rem;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  }
+  .chip svg {
+    width: 1.1em;
+    height: 1.1em;
+    flex: none;
+    color: var(--hot);
+  }
+
+  /* Liste « registre » : éléments séparés par un filet */
+  .ledger {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .ledger__item {
+    max-width: none;
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .ledger__item--plain {
+    display: block;
+  }
+  /* Trophée : écusson plein (débloqué) contre contour pointillé (à débloquer) ; l'état est écrit. */
+  .ledger__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    color: var(--muted);
+    background:
+      linear-gradient(var(--bg), var(--bg)) padding-box,
+      repeating-linear-gradient(45deg, var(--control) 0 4px, transparent 4px 8px) border-box;
+    border: 2px solid transparent;
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  .ledger__icon--on {
+    color: var(--plinth-ink);
+    background: linear-gradient(160deg, #ffe08a, var(--gold) 50%, #d9a22c);
+    border: 0;
+  }
+  @media (min-width: 40rem) {
+    .ledger--columns {
+      border-bottom: 0;
+      columns: 2;
+      column-gap: 2rem;
+    }
+    .ledger--columns .ledger__item {
+      break-inside: avoid;
+      border-bottom: 1px solid var(--line);
+      border-top: 0;
+    }
+  }
+  @media (min-width: 64rem) {
+    .ledger--columns {
+      columns: 3;
+    }
+  }
+
+  /* ---------- Fil d'activité : bandeau défilant figé, du plus récent au plus ancien ---------- */
+  .feed {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feed > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.1rem 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+    max-width: none;
+  }
+  .feed > li:first-child {
+    border-top: 0;
+    padding-top: 0.2rem;
+  }
+  .feed time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+  }
+  .feed__team {
+    min-width: 0;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  /* Classement : heure, équipe et points sur la première ligne, le détail dessous sur toute la largeur. */
+  .feed__item--team {
+    grid-template-areas: "time team points" ". detail detail";
+  }
+  .feed__item--team time {
+    grid-area: time;
+  }
+  .feed__item--team .feed__team {
+    grid-area: team;
+  }
+  .feed__item--team .feed__points {
+    grid-area: points;
+  }
+  .feed__item--team .feed__detail {
+    grid-area: detail;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* Fil du classement : même surface que les lignes du tableau. */
+  .board-side .feed {
+    padding: 0.25rem 1rem;
+    background: var(--surface);
+    box-shadow: var(--row-shadow);
+  }
+  .board-side {
+    --row-shadow: 0 1px 1px rgb(15 21 53 / 0.05), 0 8px 18px -12px rgb(30 40 120 / 0.3);
+  }
+  :root[data-theme="dark"] .board-side {
+    --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .board-side {
+      --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+    }
+  }
+  .feed__points {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1.45;
+    padding: 0 0.6rem 0 0.7rem;
+    background: color-mix(in srgb, currentColor 11%, transparent);
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  }
+  .feed__points--plus {
+    color: var(--up);
+  }
+  .feed__points--minus {
+    color: var(--down);
+  }
+  .feed__detail {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  /* Carte secondaire de la colonne latérale (équipes en attente). */
+  .side-card {
+    padding: 1rem 1.1rem 0.6rem;
+    background: var(--surface);
+    box-shadow: 0 1px 1px rgb(15 21 53 / 0.05), 0 8px 18px -12px rgb(30 40 120 / 0.3);
+  }
+  :root[data-theme="dark"] .side-card {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .side-card {
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    }
+  }
+  .side-card__title {
+    margin: 0 0 0.3rem;
+    font-size: 1.2rem;
+  }
+  .side-card__intro {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .side-card__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .side-card__list > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: none;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--line);
+  }
+  /* Liste compacte : une ligne par équipe (avatar, nom, statut à droite). */
+  .side-card__list > li {
+    min-height: 2.75rem;
+    padding-block: 0.4rem;
+  }
+  .side-card__list .avatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.8rem;
+  }
+
+  /* ---------- Fiche équipe : scène à la couleur de l'équipe ---------- */
+  /* Sélecteur renforcé : la lueur de l'équipe reste visible aussi sur le plateau clair. */
+  .stage.team-hero::before {
+    mask-image: none;
+    background:
+      radial-gradient(55% 90% at 12% 30%, color-mix(in srgb, var(--team) 55%, transparent), transparent 70%),
+      conic-gradient(from 150deg at 18% -10%, transparent 0deg, color-mix(in srgb, var(--stage-ink) 8%, transparent) 7deg, transparent 15deg),
+      radial-gradient(60% 50% at 90% 100%, color-mix(in srgb, var(--flare) 14%, transparent), transparent 70%);
+  }
+  /* Même voix que les autres titres (italique étroite), un cran au-dessus d'un h1 : c'est le héros de la fiche. */
+  .team-hero__name {
+    margin: 0;
+    font-stretch: 72%;
+    font-weight: 900;
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem);
+    overflow-wrap: anywhere;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 1.5rem 0 0;
+    border-top: 1px solid color-mix(in srgb, var(--stage-ink) 18%, transparent);
+  }
+  @media (min-width: 48rem) {
+    .stat-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .stat-row > div {
+    padding: 0.9rem 0.25rem 1.1rem 0;
+  }
+  @media (min-width: 48rem) {
+    .stat-row > div + div {
+      padding-left: 1.25rem;
+      border-left: 1px solid color-mix(in srgb, var(--stage-ink) 18%, transparent);
+    }
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 70%;
+    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+    line-height: 1;
+    color: var(--stage-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Le rang est le héros du bandeau : plus grand, orange (or pour le top 3). */
+  .stat-value--rank {
+    color: var(--scene-hot);
+    font-size: clamp(2.8rem, 2rem + 3.2vw, 4.6rem);
+  }
+  .stat-value--gold {
+    color: var(--scene-gold);
+  }
+  .ledger__title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 80%;
+    font-size: 1.25rem;
+  }
+  .medal {
+    padding: 0.55rem;
+  }
+
+  /* ---------- Déclaration d'accessibilité : sommaire fixe + texte ---------- */
+  .a11y-layout {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .a11y-layout {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+    .a11y-facts {
+      grid-column: 2;
+    }
+    .prose-a11y {
+      grid-column: 2;
+    }
+  }
+  /* Grand écran : sommaire | texte | « En bref », les deux colonnes latérales restent visibles. */
+  @media (min-width: 80rem) {
+    .a11y-layout {
+      grid-template-columns: 14rem minmax(0, 1fr) 19rem;
+    }
+    .toc {
+      grid-row: 1 / span 2;
+    }
+    .a11y-facts {
+      grid-column: 3;
+      grid-row: 1;
+      position: sticky;
+      top: 1.5rem;
+    }
+    .prose-a11y {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+  .a11y-facts {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .a11y-facts .status-card {
+    margin: 0;
+  }
+  .fact-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0.25rem 1.25rem;
+    background: var(--surface);
+  }
+  .fact-list > div {
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .fact-list > div:first-child {
+    border-top: 0;
+  }
+  .fact-list dt {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .fact-list dd {
+    margin: 0.1rem 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .toc {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--flare);
+  }
+  @media (min-width: 64rem) {
+    .toc {
+      position: sticky;
+      top: 1.5rem;
+    }
+  }
+  .toc__title {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .toc ol {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: toc;
+  }
+  .toc li {
+    counter-increment: toc;
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 40px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .toc a::before {
+    content: counter(toc);
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    flex: none;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: var(--stage-ink);
+    background: var(--stage);
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toc a:hover {
+      color: var(--link);
+      text-decoration: underline;
+    }
+  }
+  .prose-a11y {
+    max-width: 70ch;
+  }
+  .prose-a11y h2 {
+    scroll-margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .prose-a11y ul {
+    padding-left: 1.25rem;
+  }
+  .prose-a11y li::marker {
+    color: var(--hot);
+  }
+  .status-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    box-shadow: inset 0 3px 0 var(--gold), 0 10px 30px -18px rgb(15 21 53 / 0.35);
+  }
+  .status-card__icon {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.55rem;
+    color: var(--plinth-ink);
+    background: var(--gold);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  .status-card__value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 850;
+    font-stretch: 80%;
+    font-size: 1.6rem;
+    line-height: 1.1;
+  }
+
+  /* Liste de fonctions avec pictogrammes (connexion à la régie) */
+  .feature-list {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    max-width: 60ch;
+  }
+  .feature-list svg {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.45rem;
+    color: var(--link);
+    background: var(--surface);
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+
+  /* Cartes de défis (fiche équipe, téléphone) */
+  .challenge-cards {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .challenge-cards > li {
+    display: grid;
+    gap: 0.6rem;
+    max-width: none;
+    padding: 0.9rem 1rem 1rem;
+    background: var(--surface);
+    box-shadow: inset 4px 0 0 var(--link);
+  }
+  .challenge-cards__title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  /* Membres : initiale en écusson, capitaine signalé par une couronne et un mot */
+  .members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .members > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.9rem 0.35rem 0.35rem;
+    background: var(--surface);
+    box-shadow: 0 1px 0 var(--line);
+    font-weight: 600;
+  }
+  .members__initial {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%);
+  }
+  .members__captain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: 0.5rem;
+    color: var(--hot);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .members__captain svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  .site-footer {
+    margin-top: 4rem;
+  }
+  /* Le plateau des pages d'erreur et 404 touche le pied de page. */
+  main:has(> .stage--fill) + .site-footer {
+    margin-top: 0;
+  }
+  /* Fiche équipe : l'historique reste visible pendant qu'on lit le reste. */
+  @media (min-width: 64rem) {
+    .history-aside {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+    }
+  }
+
+  /* ---------- Pages d'erreur et 404 : le plateau occupe l'écran, podium en filigrane ---------- */
+  .stage--fill {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: max(26rem, calc(100svh - 14rem));
+  }
+  .ghost-podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.4rem;
+    width: min(100% - 2rem, 56rem);
+    margin: auto auto 0;
+    padding-top: 2rem;
+  }
+  @media (min-width: 48rem) {
+    .ghost-podium {
+      gap: 1.25rem;
+    }
+  }
+  .ghost-podium__step {
+    display: grid;
+    place-items: start center;
+    padding-top: 0.5rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 60%;
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    line-height: 1;
+    color: color-mix(in srgb, var(--stage-ink) 22%, transparent);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--stage-ink) 10%, transparent), color-mix(in srgb, var(--stage-ink) 3%, transparent));
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--stage-ink) 25%, transparent);
+  }
+  .ghost-podium__step--1 {
+    height: clamp(7rem, 4rem + 9vw, 12rem);
+  }
+  .ghost-podium__step--2 {
+    height: clamp(5.5rem, 3rem + 7vw, 9rem);
+  }
+  .ghost-podium__step--3 {
+    height: clamp(4.5rem, 2.5rem + 5vw, 7rem);
+  }
+  .error-card {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 38rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    background: color-mix(in srgb, var(--stage-2) 85%, transparent);
+    box-shadow: inset 4px 0 0 var(--flare);
+  }
+
+  /* ---------- 404 ---------- */
+  .lost-number {
+    display: block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 130%;
+    font-size: clamp(5rem, 3rem + 12vw, 12rem);
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--flare);
+  }
+
+  /* ---------- Célébration ---------- */
+  /* Derrière les équipes et les marches : les confettis ne couvrent jamais un nom ni un score. */
+  .confetti-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .podium-zone .podium {
+    z-index: 1;
+  }
+  /* Bandeau « nouveau leader » : habillage TV (lower third), nuit dans les deux thèmes. Il descend dans
+     la bande réservée en haut de la zone du podium : il ne recouvre ni la couronne ni une équipe. */
+  .celebration {
+    position: absolute;
+    left: 50%;
+    top: 1rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: stretch;
+    width: max-content;
+    max-width: calc(100% - 1rem);
+    background: var(--onair);
+    color: var(--onair-ink);
+    box-shadow: inset 0 -3px 0 var(--gold), 0 14px 32px -10px rgb(10 13 36 / 0.55);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 80%;
+    font-size: clamp(1.05rem, 0.8rem + 1.1vw, 1.75rem);
+    line-height: 1.15;
+    transform: translateX(-50%);
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
+  .celebration__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.9rem 0.35rem 1.1rem;
+    background: var(--gold);
+    color: var(--plinth-ink);
+    font-family: var(--font-body);
+    font-style: normal;
+    font-stretch: 100%;
+    font-weight: 700;
+    font-size: 0.72em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .celebration__text {
+    padding: 0.45rem 1.5rem 0.5rem 1rem;
+    white-space: nowrap;
+  }
+  /* Téléphone : pleine largeur sans l'étiquette, le texte peut passer sur deux lignes (nom jamais coupé). */
+  @media (max-width: 39.99rem) {
+    .celebration {
+      left: 0;
+      width: 100%;
+      max-width: none;
+      transform: none;
+      clip-path: none;
+      justify-content: center;
+      text-align: center;
+    }
+    .celebration {
+      top: 0.6rem;
+      flex-direction: column;
+      align-items: center;
+    }
+    .celebration__tag {
+      padding: 0.1rem 0.6rem;
+      font-size: 0.65rem;
+    }
+    .celebration__text {
+      padding-block: 0.25rem 0.4rem;
+      padding-inline: 0.75rem;
+      white-space: normal;
+      text-wrap: balance;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .celebration {
+      animation: celebrate-in 420ms var(--ease-out) both;
+    }
+    .celebration__text {
+      animation: celebrate-text 420ms var(--ease-out) 120ms both;
+    }
+    @keyframes celebrate-in {
+      from {
+        clip-path: polygon(12px 0, 12px 0, 0 100%, 0 100%);
+      }
+    }
+    @keyframes celebrate-text {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 39.99rem) {
+    .celebration {
+      animation-name: celebrate-in-mobile;
+    }
+    @keyframes celebrate-in-mobile {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+  }
+
+  /* ---------- Boîte de dialogue ---------- */
+  dialog.confirm {
+    max-width: min(32rem, calc(100vw - 2rem));
+    border: 0;
+    border-top: 4px solid var(--down);
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgb(10 13 36 / 0.45);
+    overscroll-behavior: contain;
+  }
+  dialog.confirm::backdrop {
+    background: rgb(10 13 36 / 0.7);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.confirm[open] {
+      animation: dialog-in 220ms var(--ease-out);
+    }
+    @keyframes dialog-in {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+  }
+}
+
+/* Mouvement réduit : moins de mouvement, pas zéro — les fondus restent, les déplacements partent. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .field select {
+    appearance: auto;
+    background-image: none;
+  }
+  .meter__fill,
+  .live-dot {
+    background: CanvasText;
+  }
+  .rank-badge::before,
+  .btn::before {
+    border: 1px solid CanvasText;
+  }
+  .plinth {
+    border: 2px solid CanvasText;
+  }
+}

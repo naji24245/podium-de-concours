@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.env
+.env*.local
+*.log
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Pile Supabase locale (scripts/supabase-local.sh)
+/.supabase-local/
+/.next-supabase/
+/.next-states/
