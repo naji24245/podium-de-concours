@@ -183,7 +183,7 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
               <h2 id="fil-titre">Fil d&apos;activité</h2>
               {snapshot.feed.length > 0 && <p className="section-head__aside">Le plus récent en haut</p>}
             </div>
-          <ActivityFeed items={snapshot.feed} limit={8} />
+          <ActivityFeed items={snapshot.feed} limit={6} />
         </aside>
       </div>
     </MotionConfig>

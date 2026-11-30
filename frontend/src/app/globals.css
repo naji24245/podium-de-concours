@@ -947,6 +947,7 @@
     inset: 0;
     z-index: -1;
     background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--scene-beam) 3%, transparent) 3px 4px);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
     pointer-events: none;
   }
   :root:not([data-theme="dark"]) .stage::after {
@@ -1035,8 +1036,8 @@
      il ne doit jamais peser plus que le podium. */
   .live-bar__toggle[aria-pressed="true"]::before,
   .live-bar__toggle[aria-pressed="true"]:hover::before {
-    background: color-mix(in srgb, var(--scene-focus) 14%, transparent);
-    border-color: var(--scene-focus);
+    background: color-mix(in srgb, var(--scene-hot) 12%, transparent);
+    border-color: var(--scene-hot);
   }
   /* Téléphone : pastille puis les deux boutons en icônes, sur une seule ligne. */
   @media (max-width: 39.99rem) {
@@ -1128,11 +1129,11 @@
      (il ne recouvre jamais une équipe), puis les trois marches posées sur le sol éclairé. */
   .podium-zone {
     position: relative;
-    padding-top: 3.25rem;
+    padding-top: 4rem;
   }
   @media (min-width: 48rem) {
     .podium-zone {
-      padding-top: 3.75rem;
+      padding-top: 4.75rem;
     }
   }
   /* Sol du plateau : une ellipse éclairée sur laquelle les marches sont posées (plus de reflets
@@ -1257,39 +1258,38 @@
   /* Une seule voix typographique : Anybody italique étroite, même largeur à toutes les places ;
      seule la taille dit le rang. */
   /* Nom sur une ligne à toutes les largeurs (troncature au besoin, le nom complet reste le nom du lien). */
-  /* Noms en police de texte, grasse : lisibles à toutes les tailles (la police d'affichage est réservée
-     aux titres et aux chiffres). Téléphone : deux lignes réservées, le podium ne saute jamais quand un
-     nom long arrive en tête. Ordinateur : une ligne. */
+  /* Noms : police d'affichage droite (pas italique), assez large pour être lue ; même famille que
+     les scores, comme sur une tour de chronométrage. Téléphone : deux lignes réservées (pas de saut). */
   .podium__name {
-    display: block;
-    max-width: 100%;
-    min-height: 2.5em;
-    padding-inline: 0.15em;
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    text-decoration: none;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    max-width: 100%;
+    min-height: 2.3em;
+    padding-inline: 0.15em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 78%;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    text-decoration: none;
   }
   .podium__place--1 .podium__name {
-    font-size: 0.875rem;
+    font-size: 1.0625rem;
   }
   @media (min-width: 48rem) {
     .podium__name {
       display: block;
       min-height: 0;
-      font-size: 1.0625rem;
+      font-size: 1.3125rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .podium__place--1 .podium__name {
-      font-size: 1.375rem;
+      font-size: 1.75rem;
     }
   }
   .podium__name:hover {
@@ -1431,9 +1431,13 @@
   :root:not([data-theme="dark"]) .podium__place--2 .plinth {
     background: linear-gradient(160deg, #eef1fa, #bcc4dc 50%, #8b95b5);
   }
+  /* Thème sombre : argent plafonné, pour que l'or reste l'objet le plus lumineux. */
+  :root[data-theme="dark"] .podium__place--2 .plinth {
+    background: linear-gradient(160deg, #dfe4f2, #c3cadf 50%, #8e97b3);
+  }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .podium__place--2 .plinth {
-      background: linear-gradient(160deg, #f8f9fe, var(--silver) 50%, #a4adc8);
+      background: linear-gradient(160deg, #dfe4f2, #c3cadf 50%, #8e97b3);
     }
   }
   /* Thème clair : le sol est une ombre bleu nuit douce, pas une lueur (invisible sur fond clair). */
@@ -1572,6 +1576,11 @@
     /* Équipe qui change de marche sans prendre la tête : elle réapparaît après le vol du leader. */
     .podium__team--arrive {
       animation: fade-in 350ms ease 600ms backwards;
+    }
+    /* Nouveau leader : seuls l'avatar et la couronne volent ; nom et score apparaissent à l'arrivée. */
+    .podium__team--lead .podium__name,
+    .podium__team--lead .podium__score {
+      animation: fade-in 280ms ease 520ms backwards;
     }
     /* Nouveau leader : un éclat balaie la marche d'or pendant que l'équipe y vole. */
     .plinth__flash {
@@ -2122,43 +2131,18 @@
     padding-left: 0.9rem;
   }
   .data-table--live tbody tr > :nth-child(3) {
-    width: 1%;
-    white-space: nowrap;
+    width: 5.5rem;
   }
-  .data-table--live tbody tr > :nth-child(4) {
-    width: 30%;
-    min-width: 11rem;
+  .data-table--live tbody tr > :nth-child(4),
+  .data-table--live tbody tr > :nth-child(5) {
+    width: 5.5rem;
   }
-  /* Ligne 1 : « 1/5 terminés » à gauche, avancement moyen à droite ; ligne 2 : la barre. */
-  .progress-cell {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: 0.3rem 0.75rem;
-  }
-  .progress-cell .meter {
-    display: contents;
-  }
-  .progress-cell .meter__track {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .progress-cell .meter__value {
-    grid-column: 2;
-    grid-row: 1;
-    min-width: 0;
-  }
-  .progress-cell__done {
-    font-size: 0.8125rem;
+  /* Écart au 1er : petit, à droite, à côté des points (tour de chronométrage). */
+  .gap-cell {
+    font-size: 0.875rem;
     color: var(--muted);
-    line-height: 1.2;
-  }
-  .progress-cell__done b {
-    color: var(--ink);
-  }
-  .data-table--live tbody tr > :last-child {
-    width: 6.5rem;
-    padding-right: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .data-table--live .team-cell {
     min-width: 10rem;
@@ -2193,11 +2177,11 @@
   .data-table--live .meter__fill {
     background: var(--link);
   }
-  /* Points : chiffres droits et tabulaires (l'italique est réservé au spectacle du podium). */
+  /* Points : même voix que le podium (affichage italique), chiffres tabulaires alignés à droite. */
   .points-cell {
     font-family: var(--font-display);
-    font-style: normal;
-    font-weight: 800;
+    font-style: italic;
+    font-weight: 900;
     font-stretch: 78%;
     font-variant-numeric: tabular-nums;
     font-size: 1.375rem;
@@ -2297,6 +2281,7 @@
   }
   .table-foot .disclosure {
     margin-top: 0;
+    margin-right: 4px; /* le fond en biais déborde de 4 px */
   }
   .table-foot .disclosure[open] {
     flex-basis: 100%;
@@ -2414,11 +2399,11 @@
   }
   .feed > li {
     display: grid;
-    grid-template-columns: 3rem 1fr auto;
-    align-items: start;
-    gap: 0.15rem 0.5rem;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.1rem 0.5rem;
     min-height: 3.5rem;
-    padding: 0.55rem 0;
+    padding: 0.5rem 0;
     border-top: 1px solid var(--line);
     max-width: none;
   }
@@ -2429,8 +2414,7 @@
   .feed time {
     color: var(--muted);
     font-variant-numeric: tabular-nums;
-    font-size: 0.85rem;
-    padding-top: 0.1rem;
+    font-size: 0.8125rem;
   }
   .feed__team {
     min-width: 0;
@@ -2452,13 +2436,31 @@
   }
   .feed__item--team .feed__detail {
     grid-area: detail;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* Fil du classement : même surface que les lignes du tableau. */
+  .board-side .feed {
+    padding: 0.25rem 1rem;
+    background: var(--surface);
+    box-shadow: var(--row-shadow);
+  }
+  .board-side {
+    --row-shadow: 0 1px 1px rgb(15 21 53 / 0.05), 0 8px 18px -12px rgb(30 40 120 / 0.3);
+  }
+  :root[data-theme="dark"] .board-side {
+    --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .board-side {
+      --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 18px -12px rgb(0 0 0 / 0.6);
+    }
   }
   .feed__points {
-    font-family: var(--font-display);
-    font-style: normal;
-    font-weight: 800;
-    font-stretch: 78%;
-    font-size: 1.05rem;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     line-height: 1.45;
@@ -2930,20 +2932,24 @@
   }
 
   /* ---------- Célébration ---------- */
+  /* Derrière les équipes et les marches : les confettis ne couvrent jamais un nom ni un score. */
   .confetti-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 2;
+    z-index: 0;
+  }
+  .podium-zone .podium {
+    z-index: 1;
   }
   /* Bandeau « nouveau leader » : habillage TV (lower third), nuit dans les deux thèmes. Il descend dans
      la bande réservée en haut de la zone du podium : il ne recouvre ni la couronne ni une équipe. */
   .celebration {
     position: absolute;
     left: 50%;
-    top: 0.5rem;
+    top: 1rem;
     z-index: 3;
     display: inline-flex;
     align-items: stretch;
@@ -2992,7 +2998,7 @@
       text-align: center;
     }
     .celebration {
-      top: 0;
+      top: 0.6rem;
       flex-direction: column;
       align-items: center;
     }

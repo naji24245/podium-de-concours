@@ -135,3 +135,19 @@ Causes structurelles et refontes :
 - C8 : heures non alignées → colonne d'heure fixe de 48 px, lignes de 56 px, avatars de 40 px.
 - C9 : saut de mise en page quand un nom long prend la tête, icônes seules → deux lignes réservées au nom, libellés courts visibles (« Pause », « Annoncer »), gerbe de confettis proportionnelle à l'écran.
 - C10 : bouton « Comment lire » rectangulaire → même forme en biais que les autres boutons.
+
+## Tour 7 (dernier tour de correction)
+
+Note de l'état du tour 6 :
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 8 | 7,5 | 7,5 | 7,5 | 8 | 7,5 | 8 | 7,5 | 8 | 7,5 | 7 | 7,6 |
+
+Causes structurelles et refontes :
+- C6 : une colonne qui portait deux mesures (défis terminés et avancement moyen) et aucun écart au leader → colonnes « Défis » (1/5) et « Écart » (points de retard, à côté des points, comme une tour de chronométrage) ; l'avancement défi par défi reste sur la fiche équipe.
+- C4/C10 : accent qui changeait de couleur selon le thème, argent plus lumineux que l'or en sombre, couture de la trame → état activé des utilitaires en orange dans les deux thèmes, argent plafonné en sombre, trame masquée en fondu.
+- C2/C10 : noms en police neutre plus faibles que les scores, chiffres italiques sur le podium et droits dans le tableau → noms en police d'affichage droite, une seule voix pour tous les points.
+- C8 : fil posé à nu à côté de lignes-cartes → fil sur la même surface, entrées de hauteur constante (détail sur une ligne), 6 entrées ; pastilles de points en police de texte (signe lisible).
+- C7/C11 : texte déformé et collision avec la marche pendant le vol, confettis sur les scores → vol en position seulement, seul l'avatar vole (nom et score apparaissent à l'arrivée), confettis derrière les équipes, bande du bandeau aérée (16 px au-dessus et au-dessous).
+- C9 : « = · » orphelin sur téléphone → la variation n'est affichée que si elle existe.

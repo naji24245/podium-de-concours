@@ -31,15 +31,19 @@ function Gap({ points, leader }: { points: number; leader: number }) {
  * Bloc d'une équipe sur sa marche. L'état « arrivée » est figé au montage : seul un bloc recréé après
  * l'entrée (changement de marche) le reçoit, jamais une équipe déjà en place.
  *  - 1re place : le bloc vole depuis son ancienne marche (layoutId), au premier plan.
+ *    Seuls l'avatar et la couronne sont visibles en vol ; le nom et le score apparaissent à l'arrivée.
  *  - 2e et 3e : il se pose sans croiser le leader, puis réapparaît en fondu (CSS).
  */
 function PodiumTeam({ row, place, entering, leaderPoints }: { row: LiveRow; place: number; entering: boolean; leaderPoints: number }) {
   const [arrive] = useState(!entering && place > 0);
+  const [lead] = useState(!entering && place === 0);
   return (
     <motion.div
       layoutId={`podium-${row.teamId}`}
+      // position seulement : le bloc ne se déforme pas (pas de mise à l'échelle du texte) pendant le vol
+      layout="position"
       transition={arrive ? { duration: 0 } : SWAP}
-      className={`podium__team${arrive ? " podium__team--arrive" : ""}`}
+      className={`podium__team${arrive ? " podium__team--arrive" : ""}${lead ? " podium__team--lead" : ""}`}
     >
       {place === 0 && <Crown className="podium__crown" aria-hidden="true" focusable="false" strokeWidth={2.2} />}
       <span className="podium__avatar">
