@@ -1,11 +1,14 @@
 # Captures de la refonte « Le Direct »
 
-Captures pleine page prises avec agent-browser sur le build de démo (`DEMO_SIMULATION=0`), le 30/11/2026.
+Huit captures de référence, prises sur le build de démo (`DEMO_SIMULATION=0`) le 30/11/2026 et compressées en WebP (qualité 80). On s'en tient à 8 captures au plus : pour une nouvelle capture, on en remplace une.
 
-Nom des fichiers : `<page>-<largeur>-<thème>.png`.
-
-- Pages : `classement`, `equipe` (Les Noctambules), `admin-connexion`, `admin` (régie, connecté), `admin-equipe` (modification), `accessibilite`, `404`.
-- Largeurs : 1366 px (ordinateur) et 375 px (téléphone).
-- Thèmes : `light` et `dark`.
-
-Animation « nouveau leader » (Les Lucioles passe devant Les Noctambules) : `animation-nouveau-leader-vol-1366-dark.png` pendant le vol (seul l'avatar vole vers la 1re marche), `animation-nouveau-leader-1366-light.png` et `animation-nouveau-leader-375-light.png` à l'arrivée (couronne, bandeau « À l'antenne », confettis). Captures mises à jour après le tour 7 de la boucle de design.
+| Fichier | Contenu |
+|---|---|
+| `classement-1366-clair.webp` | Classement, ordinateur, thème clair (pleine page) |
+| `classement-1366-sombre.webp` | Classement, ordinateur, thème sombre (pleine page) |
+| `classement-375-clair.webp` | Classement, téléphone, thème clair (pleine page) |
+| `classement-375-sombre.webp` | Classement, téléphone, thème sombre (pleine page) |
+| `nouveau-leader-vol-1366-sombre.webp` | Animation « nouveau leader » pendant le vol : seul l'avatar vole vers la 1re marche, les écarts sont masqués et le tableau garde l'ancien ordre |
+| `nouveau-leader-arrivee-1366-clair.webp` | Animation « nouveau leader » à l'arrivée : couronne, bandeau « À l'antenne », confettis, écarts mis à jour |
+| `equipe-1366-sombre.webp` | Fiche équipe (Café Crème), thème sombre |
+| `gestion-1366-clair.webp` | Gestion des équipes (connecté), thème clair |

@@ -9,7 +9,7 @@ Stack : Next.js 16 (App Router) + React 19 + TypeScript strict + Tailwind CSS 4 
 Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.2 AA.
 
 # Architecture (à respecter)
-- `frontend/` est la seule application livrée.
+- `frontend/` est la seule application livrée. Sauf mention contraire, les chemins et commandes ci-dessous sont relatifs à `frontend/`.
 - `backend/` : uniquement de NOUVELLES migrations dans `backend/supabase/migrations/` (horodatées, après les existantes). Ne jamais modifier une migration existante.
   Après une migration : régénérer les types (`npm run db:types` dans `backend/`), copier `backend/src/types/database.ts` dans `frontend/src/types/database.ts`, puis `npm run db:check`.
   Un besoin qui ne peut pas être traité tout de suite va dans `frontend/BACKEND_REQUESTS.md` (SQL proposé et raison), avec un contournement côté frontend.
@@ -53,5 +53,5 @@ Le jury note la gamification, le temps réel et surtout l'accessibilité WCAG 2.
 # Vérifications avant chaque commit
 - `npm run lint`, `npm run typecheck`, `npm run check:contrast`, `npm run build`.
 - `npm run test:e2e` (Playwright + axe : zéro violation wcag2a/wcag2aa/wcag21a/wcag21aa/wcag22aa, clair et sombre). Ajouter un test axe pour toute nouvelle page.
-- Tester chaque nouvelle page avec agent-browser : clavier, clair et sombre, 1366 px, 375 px et 320 px. Mettre à jour `design-previews/` après un changement visuel.
+- Tester chaque nouvelle page avec agent-browser : clavier, clair et sombre, 1366 px, 375 px et 320 px. Mettre à jour `design-previews/` après un changement visuel (8 captures au plus, compressées, voir son README).
 - Commits en conventional commits, en français.
