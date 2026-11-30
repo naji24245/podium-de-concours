@@ -13,24 +13,43 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
  *  - `countUp` : au premier affichage, part de 0 (réservé au podium, moment rare).
  *  - Mouvement réduit : la valeur change instantanément.
  *  - Le DOM est écrit directement (pas d'état React) : aucun rendu par image.
+ *  - `memoKey` : la dernière valeur affichée est retenue au-delà du composant. Une équipe qui change
+ *    de marche (bloc recréé) repart de son ancien total, pas de 0.
  */
-export function AnimatedNumber({ value, unit, countUp = false, className }: { value: number; unit?: string; countUp?: boolean; className?: string }) {
+const lastShown = new Map<string, number>();
+
+export function AnimatedNumber({
+  value,
+  unit,
+  countUp = false,
+  memoKey,
+  className,
+}: {
+  value: number;
+  unit?: string;
+  countUp?: boolean;
+  memoKey?: string;
+  className?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
-  const shown = useRef<number | null>(countUp ? 0 : value);
+  const remembered = memoKey !== undefined ? lastShown.get(memoKey) : undefined;
+  const shown = useRef<number | null>(remembered ?? (countUp ? 0 : value));
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const from = shown.current ?? value;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (memoKey !== undefined) lastShown.set(memoKey, value);
     if (from === value || reduce) {
       shown.current = value;
       el.textContent = formatNumber(value);
       return;
     }
-    const start = performance.now();
+    let start: number | null = null;
     let frame = 0;
     const step = (now: number) => {
+      start ??= now;
       const t = Math.min(1, (now - start) / DURATION_MS);
       const current = Math.round(from + (value - from) * easeOut(t));
       shown.current = current;
@@ -39,12 +58,12 @@ export function AnimatedNumber({ value, unit, countUp = false, className }: { va
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [value]);
+  }, [value, memoKey]);
 
   return (
     <>
       <span ref={ref} className={className} aria-hidden="true">
-        {formatNumber(value)}
+        {formatNumber(remembered ?? value)}
       </span>
       <span className="sr-only">
         {value < 0 ? "moins " : ""}

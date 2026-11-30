@@ -49,12 +49,18 @@ const TEXT = [
   ["plinth-ink", "gold"], ["plinth-ink", "silver"], ["plinth-ink", "bronze"],
   // Skip link : bleu nuit sur orange
   ["plinth-ink", "flare"],
+  // Scène du direct (claire en thème clair) : textes posés sur la scène et sur ses pastilles.
+  ["scene-ink", "scene"], ["scene-muted", "scene"], ["scene-ink", "scene-2"], ["scene-muted", "scene-2"],
+  ["scene-gold", "scene"], ["scene-hot", "scene"],
+  // Bandeaux « à l'antenne » (en-tête, annonce du nouveau leader) : nuit dans les deux thèmes.
+  ["stage-ink", "plinth-ink"],
 ];
 const UI = [
   ["control", "surface"], ["control", "bg"], ["control", "surface-2"],
   ["focus", "bg"], ["focus", "surface"], ["flare", "stage"],
   ["link", "surface"], ["link", "bg"], ["up", "surface"], ["down", "surface"],
   ["gold", "stage"], ["silver", "stage"], ["bronze", "stage"], ["stage-muted", "stage"],
+  ["scene-focus", "scene"], ["scene-dot", "scene-2"], ["scene-muted", "scene"],
 ];
 
 let failures = 0;

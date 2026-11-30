@@ -82,3 +82,21 @@ Défauts relevés :
 10. Modification d'équipe : cartes déséquilibrées, guillemet orphelin ; bouton de thème dont l'état ne se voit pas.
 
 Corrections du tour 3 appliquées (liste mobile du classement, contraste du bouton 404 et test associé, podium resserré, pied de scène, historique fixe, couleur d'équipe, bouton de thème à état visible). Boucle mise en pause à la demande le 30/11 : ces corrections n'ont pas encore été notées par le critique (prochain tour = tour 4).
+
+## Tour 4 (reprise, classement prioritaire)
+
+Nouvelle règle : seule la page classement est notée (1366 et 375 px, clair et sombre, animation « nouveau leader »). Pour chaque critère sous 8, on cherche la cause structurelle et on refait la partie concernée. Le critique est un sous-agent neuf à chaque tour.
+
+Note de départ (état du tour 3) :
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 6,5 | 6 | 6 | 6,5 | 7,5 | 7 | 6 | 6 | 6,5 | 6 | 6 | 6,9 |
+
+Causes structurelles et refontes :
+- C1/C9 : en-tête de trois étages (330 px) → titre et compétition sur une ligne, barre de contexte d'une ligne, titre « Podium » masqué : le podium tient dans le premier écran.
+- C4 : thème clair inexistant (scène toujours nuit) → scène qui suit le thème (jetons `--scene*`), plateau clair éclairé, fondu vers la page au lieu d'un bord net.
+- C2 : trois voix d'affichage, tailles de titres incohérentes → une seule voix, échelle à cinq niveaux.
+- C3/C8 : tableau pleine largeur avec du vide, fil en zigzag sur deux colonnes → grille tableau + colonne latérale, fil sur une colonne limité à 6 entrées.
+- C6 : trois signaux de couleur par ligne, chiffres en italique → lignes-surfaces neutres, points droits tabulaires, colonnes Défis / Avancement.
+- C7 : l'échange de marches n'était pas visible (même bloc qui changeait de `layoutId`, animation CSS d'entrée qui écrasait la transformation de Motion) → bloc par équipe (`key`), entrée CSS retirée après 1,6 s, vol du leader seul au premier plan, couronne, éclat, compteur depuis l'ancien total, bandeau en volet.

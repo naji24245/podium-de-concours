@@ -4,7 +4,7 @@ import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AchievementRules } from "@/components/AchievementChips";
 import { achievementDef } from "@/lib/domain/achievements";
-import { formatDate, formatPoints, ordinal } from "@/lib/domain/format";
+import { formatDate, formatPoints, formatTime, ordinal } from "@/lib/domain/format";
 import type { LiveSnapshot } from "@/lib/domain/snapshot";
 import { useAnnouncer } from "@/lib/live/useAnnouncer";
 import { useLiveSnapshot, type LiveChanges } from "@/lib/live/useLiveSnapshot";
@@ -98,33 +98,42 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
     // reducedMotion="user" : avec prefers-reduced-motion, Motion coupe les déplacements
     // (lignes qui glissent, équipes qui changent de marche) et garde les fondus.
     <MotionConfig reducedMotion="user">
-      <div className="stage on-stage">
+      <div className="stage stage--live on-stage">
         <div className="container stage__inner">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-            <div>
-              <h1 className="m-0">Classement en direct</h1>
-              <p className="stage__muted m-0 mt-2">
-                {competition.name}, du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
-              </p>
-            </div>
-            <LiveStatusBar
-              status={status}
-              updatedAt={snapshot.generatedAt}
-              announcementsOn={announcementsOn}
-              onToggleAnnouncements={toggleAnnouncements}
-              paused={paused}
-              onTogglePause={() => setPaused((p) => !p)}
-            />
+          {/* En-tête compact : titre et compétition sur une ligne, puis la barre de contexte du direct. */}
+          <div className="live-head">
+            <h1 className="live-head__title">Classement en direct</h1>
+            <p className="live-head__meta stage__muted">
+              {competition.name}
+              <span aria-hidden="true"> · </span>
+              <span className="whitespace-nowrap">
+                du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
+              </span>
+              <span aria-hidden="true"> · </span>
+              <span className="whitespace-nowrap">
+                mis à jour à{" "}
+                <time dateTime={snapshot.generatedAt} suppressHydrationWarning className="tnum">
+                  {formatTime(snapshot.generatedAt)}
+                </time>
+              </span>
+            </p>
           </div>
+          <LiveStatusBar
+            status={status}
+            announcementsOn={announcementsOn}
+            onToggleAnnouncements={toggleAnnouncements}
+            paused={paused}
+            onTogglePause={() => setPaused((p) => !p)}
+          />
 
           {competition.isFrozen && (
-            <p className="notice mt-6 mb-0 text-ink">
+            <p className="notice mt-4 mb-0 text-ink">
               <strong>Classement gelé.</strong> Les scores ne changent plus : les résultats affichés sont définitifs.
             </p>
           )}
 
           {error && (
-            <div className="notice notice--error mt-6 text-ink" role="alert">
+            <div className="notice notice--error mt-4 text-ink" role="alert">
               <p className="m-0">
                 {error} Les scores affichés datent de la dernière mise à jour réussie.{" "}
                 <button type="button" className="btn ml-2" onClick={() => void refresh()}>
@@ -134,13 +143,14 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
             </div>
           )}
 
-          <section aria-labelledby="podium-titre" className="mt-8">
-            <h2 id="podium-titre" className="m-0 text-xl sm:text-2xl">
+          <section aria-labelledby="podium-titre" className="podium-zone">
+            {/* Le podium est le visuel principal : son titre n'est utile qu'à la navigation par titres. */}
+            <h2 id="podium-titre" className="sr-only">
               Podium
             </h2>
             <Confetti burst={celebration.burst} />
-            <Podium rows={snapshot.ranked} animate />
-            <CelebrationBanner message={celebration.message} />
+            <CelebrationBanner message={celebration.message} burst={celebration.burst} />
+            <Podium rows={snapshot.ranked} animate celebrate={celebration.burst} />
           </section>
         </div>
       </div>
@@ -150,9 +160,16 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
         {announcement}
       </div>
 
-      <div className="container">
+      <div className="container board-layout">
         <section aria-labelledby="tableau-titre" className="min-w-0">
-          <h2 id="tableau-titre">Toutes les équipes</h2>
+          <div className="section-head">
+            <h2 id="tableau-titre">Toutes les équipes</h2>
+            <p className="section-head__aside">
+              {snapshot.ranked.length} équipe{snapshot.ranked.length > 1 ? "s" : ""} classée{snapshot.ranked.length > 1 ? "s" : ""}
+              <span aria-hidden="true"> · </span>
+              {snapshot.challengeCount} défis
+            </p>
+          </div>
           <LeaderboardTable
             rows={snapshot.ranked}
             challengeCount={snapshot.challengeCount}
@@ -160,17 +177,16 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
           />
           <AchievementRules />
         </section>
-        <aside aria-labelledby="fil-titre" className="min-w-0">
-          <h2 id="fil-titre">Fil d&apos;activité</h2>
-          {snapshot.feed.length > 0 && (
-            <p className="mt-0 text-sm text-muted">
-              {snapshot.feed.length > 1 ? `Les ${snapshot.feed.length} derniers points attribués` : "Le dernier point attribué"}, du plus récent au plus ancien.
-            </p>
-          )}
-          <ActivityFeed items={snapshot.feed} columns />
+        <aside aria-label="Fil d'activité et équipes en attente" className="board-side min-w-0">
+          <section aria-labelledby="fil-titre">
+            <div className="section-head">
+              <h2 id="fil-titre">Fil d&apos;activité</h2>
+              {snapshot.feed.length > 0 && <p className="section-head__aside">Le plus récent en haut</p>}
+            </div>
+            <ActivityFeed items={snapshot.feed} limit={6} />
+          </section>
+          <WaitingTeams rows={snapshot.waiting} />
         </aside>
-
-        <WaitingTeams rows={snapshot.waiting} />
       </div>
     </MotionConfig>
   );

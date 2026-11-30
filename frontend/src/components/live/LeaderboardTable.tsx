@@ -3,7 +3,6 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { Timer } from "lucide-react";
-import type { CSSProperties } from "react";
 import { AchievementIcons } from "@/components/AchievementChips";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { ProgressMeter } from "@/components/ProgressMeter";
@@ -42,7 +41,7 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
     );
   }
   return (
-    <div className="board-card">
+    <div className="board">
       {/* Téléphone : liste de lignes compactes (rang, équipe, évolution, points) ; le détail est sur la fiche. */}
       <ol className="rank-list sm:hidden" aria-label={`Classement des ${rows.length} équipe${rows.length > 1 ? "s" : ""} en course`}>
         {rows.map((row) => (
@@ -51,7 +50,6 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
             layout="position"
             transition={REORDER}
             className={updated.has(row.teamId) ? "is-updated" : undefined}
-            style={{ "--team": row.color } as CSSProperties}
           >
             <RankBadge rank={row.rank} />
             <span className="team-cell">
@@ -59,8 +57,14 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
               <span className="min-w-0">
                 <Link href={`/equipes/${row.teamId}`}>{row.name}</Link>
                 <AchievementIcons ids={row.achievements} />
-                <span className="block">
+                <span className="rank-list__meta">
                   <RankDelta delta={row.rankDelta} pop={updated.has(row.teamId)} />
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {row.completedChallenges}/{challengeCount}
+                    <span className="sr-only"> défis terminés</span>
+                    <span aria-hidden="true"> défis</span>
+                  </span>
                 </span>
               </span>
             </span>
@@ -77,11 +81,14 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
             <tr>
               <th scope="col">Rang</th>
               <th scope="col">Équipe</th>
+              <th scope="col">Évolution (1&nbsp;h)</th>
+              <th scope="col" className="num">
+                Défis
+              </th>
+              <th scope="col">Avancement</th>
               <th scope="col" className="num">
                 Points
               </th>
-              <th scope="col">Évolution (1&nbsp;h)</th>
-              <th scope="col">Progression</th>
             </tr>
           </thead>
           <tbody>
@@ -93,7 +100,6 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
                   layout="position"
                   transition={REORDER}
                   className={isUpdated ? "is-updated" : undefined}
-                  style={{ "--team": row.color } as CSSProperties}
                 >
                   <td>
                     <RankBadge rank={row.rank} />
@@ -107,24 +113,22 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
                       </span>
                     </span>
                   </th>
-                  <td className="num">
-                    <AnimatedNumber value={row.totalPoints} unit="points" className="points-cell" />
-                  </td>
                   <td>
                     <RankDelta delta={row.rankDelta} pop={isUpdated} />
                   </td>
-                  <td>
-                    <span className="progress-cell">
-                      <ProgressMeter percent={row.progressPercent} label="Avancement" />
-                      <span className="progress-cell__done">
-                        {row.completedChallenges}/{challengeCount}
-                        <span className="sr-only">
-                          {" "}
-                          défi{row.completedChallenges > 1 ? "s" : ""} terminé{row.completedChallenges > 1 ? "s" : ""}
-                        </span>
-                        <span aria-hidden="true"> défis</span>
-                      </span>
+                  <td className="num done-cell">
+                    {row.completedChallenges}
+                    <span className="done-cell__of">/{challengeCount}</span>
+                    <span className="sr-only">
+                      {" "}
+                      défi{row.completedChallenges > 1 ? "s" : ""} terminé{row.completedChallenges > 1 ? "s" : ""}
                     </span>
+                  </td>
+                  <td>
+                    <ProgressMeter percent={row.progressPercent} label="Avancement" />
+                  </td>
+                  <td className="num">
+                    <AnimatedNumber value={row.totalPoints} unit="points" className="points-cell" />
                   </td>
                 </motion.tr>
               );
@@ -134,8 +138,8 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
       </div>
       <div id="regle-departage" className="table-note">
         <p className="m-0">
-          Règle de départage : à points égaux, l&apos;équipe qui a terminé le plus de défis passe devant ; si l&apos;égalité
-          persiste, c&apos;est celle qui a atteint son total la première.
+          Départage : à points égaux, l&apos;équipe qui a terminé le plus de défis passe devant ; si l&apos;égalité persiste,
+          celle qui a atteint son total la première.
         </p>
         <p className="m-0">
           Évolution : places gagnées (▲) ou perdues (▼) sur la dernière heure. Avancement : moyenne de la progression sur

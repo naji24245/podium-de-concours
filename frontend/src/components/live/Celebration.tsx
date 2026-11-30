@@ -8,7 +8,8 @@
  */
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#F2C14E", "#CFD5E8", "#E0915A", "#FF8A4C", "#8FA3FF", "#F3F4FF"];
+// Or dominant (la marche du 1er), avec un peu de blanc et d'orange : les confettis célèbrent l'or.
+const COLORS = ["#F2C14E", "#FFE08A", "#D9A22C", "#F2C14E", "#FFFFFF", "#FF8A4C"];
 const DURATION_MS = 1_800;
 
 function launchConfetti(canvas: HTMLCanvasElement) {
@@ -21,11 +22,13 @@ function launchConfetti(canvas: HTMLCanvasElement) {
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   ctx.scale(dpr, dpr);
-  const pieces = Array.from({ length: 90 }, () => ({
-    x: W / 2 + (Math.random() - 0.5) * W * 0.5,
-    y: H * 0.55,
-    vx: (Math.random() - 0.5) * 9,
-    vy: -6 - Math.random() * 8,
+  // Jaillissent du dessus de la marche d'or (centre de la scène), en gerbe vers le haut.
+  const originY = H * 0.62;
+  const pieces = Array.from({ length: 110 }, () => ({
+    x: W / 2 + (Math.random() - 0.5) * Math.min(W * 0.28, 320),
+    y: originY,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -7 - Math.random() * 9,
     size: 5 + Math.random() * 6,
     rot: Math.random() * Math.PI,
     vr: (Math.random() - 0.5) * 0.3,
@@ -69,12 +72,13 @@ export function Confetti({ burst }: { burst: number }) {
   return <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />;
 }
 
-/** Bandeau fin posé au-dessus du podium, sur une ligne : il ne masque jamais l'équipe qu'il annonce. */
-export function CelebrationBanner({ message }: { message: string | null }) {
+/** Bandeau « lower third » qui descend dans la bande réservée en haut du podium : il ne masque jamais l'équipe qu'il annonce. */
+export function CelebrationBanner({ message, burst = 0 }: { message: string | null; burst?: number }) {
   if (!message) return null;
   return (
-    <p className="celebration m-0" aria-hidden="true">
-      {message}
+    <p key={burst} className="celebration m-0" aria-hidden="true">
+      <span className="celebration__tag">À l&apos;antenne</span>
+      <span className="celebration__text">{message}</span>
     </p>
   );
 }
