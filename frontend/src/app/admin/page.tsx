@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeletedNotice } from "@/components/admin/DeletedNotice";
 import { AdjustmentForm, LoginForm, LogoutButton, ProgressForm, ScoreForm, TeamForm, type Option } from "@/components/admin/forms";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { adminPassword, DEMO_PASSWORD, getSession } from "@/lib/admin/auth";
@@ -78,11 +79,7 @@ export default async function AdminPage({ searchParams }: Props) {
           Lecture seule : la variable <code>SUPABASE_SERVICE_ROLE_KEY</code> n&apos;est pas configurée sur le serveur.
         </p>
       )}
-      {deleted && (
-        <p role="status" className="notice notice--success">
-          Équipe « {deleted} » supprimée.
-        </p>
-      )}
+      {deleted && <DeletedNotice key={deleted} name={deleted} />}
       {data?.competition.isFrozen && (
         <p className="notice">
           <strong>Compétition gelée :</strong> aucun point ne peut plus être ajouté.

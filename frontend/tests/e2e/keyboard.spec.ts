@@ -94,6 +94,6 @@ test.describe("navigation au clavier", () => {
     // Suppression confirmée
     await open.click();
     await dialog.getByRole("button", { name: "Supprimer définitivement" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Équipe « Équipe Clavier » supprimée." })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Équipe « Équipe Clavier » supprimée." })).toBeFocused();
   });
 });

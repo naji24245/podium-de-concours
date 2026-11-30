@@ -116,7 +116,7 @@ test.describe("mode Supabase", () => {
     await openEdit(page, renamed);
     await page.getByRole("button", { name: "Supprimer l'équipe…" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Supprimer définitivement" }).click();
-    await expect(page.getByRole("status").filter({ hasText: `Équipe « ${renamed} » supprimée.` })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: `Équipe « ${renamed} » supprimée.` })).toBeFocused();
     await expect(page.getByRole("row").filter({ hasText: renamed })).toHaveCount(0);
   });
 
