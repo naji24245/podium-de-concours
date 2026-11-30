@@ -117,3 +117,21 @@ Causes structurelles et refontes :
 - C3/C8 : colonnes déséquilibrées, fil étroit à hauteurs irrégulières → colonne de 24 rem, lignes du fil sur deux rangs (heure, équipe, points / détail pleine largeur), équipes en attente sous le tableau, règles regroupées dans « Comment lire le classement ? ».
 - C4 : faisceaux colorés en clair → plateau clair éclairé par un halo blanc et un halo doré, or plus chaud (`#8A5C00`).
 - C6/C10 : Évolution en texte et en pastilles mélangés → une seule pastille ; pourcentages à 14 px ; interrupteur visuel sur le bouton de thème.
+
+## Tour 6
+
+Note de l'état du tour 5 :
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 7,5 | 7,5 | 7 | 7,5 | 7 | 7,5 | 8 | 7 | 7,5 | 8 | 7 | 7,4 |
+
+Causes structurelles et refontes :
+- C1 : poids des boutons sans rapport avec leur rôle (utilitaires en pavés pleins, rangs 4 à 7 plus lourds que le top 3) → états « activé » en contour accentué et fond teinté ; rangs 4+ en simple contour, métal plein réservé au top 3.
+- C2 : noms du podium en police d'affichage condensée (12 px sur téléphone) → noms en police de texte grasse (13 à 22 px) ; l'affichage est réservé aux titres et aux chiffres.
+- C3 : piles tassées au-dessus des marches → espacements sur une grille de 8 px (avatar 8 px, écart au 1er 20 px de la marche).
+- C4/C5 : en clair, la scène et l'argent disparaissaient ; marches plates → sol en ombre bleu nuit en clair, argent plus soutenu, face latérale de 12 px et ombre portée à la teinte du métal, avatars agrandis (92 / 64 px), mentions « Or / Argent / Bronze » retirées (le rang et la médaille restent lus).
+- C6 : « 0/5 défis » face à « 56 % » semblait contradictoire → une colonne « Progression » (défis terminés + avancement moyen sur une barre, expliqués dans la légende) ; « Stable » réduit à « = » (lu « Stable »).
+- C8 : heures non alignées → colonne d'heure fixe de 48 px, lignes de 56 px, avatars de 40 px.
+- C9 : saut de mise en page quand un nom long prend la tête, icônes seules → deux lignes réservées au nom, libellés courts visibles (« Pause », « Annoncer »), gerbe de confettis proportionnelle à l'écran.
+- C10 : bouton « Comment lire » rectangulaire → même forme en biais que les autres boutons.

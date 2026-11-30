@@ -395,13 +395,9 @@
       display: none;
     }
   }
-  .site-header .theme-toggle[aria-pressed="true"] {
-    color: var(--stage);
-  }
-  .site-header .theme-toggle[aria-pressed="true"]::before,
-  .site-header .theme-toggle[aria-pressed="true"]:hover::before {
-    background: var(--stage-ink);
-    border-color: var(--stage-ink);
+  /* Thème sombre actif : l'interrupteur bascule et le contour s'éclaire ; même forme dans les deux thèmes. */
+  .site-header .theme-toggle[aria-pressed="true"]::before {
+    border-color: var(--flare);
   }
   .demo-banner__more {
     display: none;
@@ -1035,32 +1031,37 @@
     margin-left: auto;
   }
   /* Bouton d'annonces activé : fond plein, l'état se voit sans le lire. */
-  .live-bar__toggle[aria-pressed="true"] {
-    color: var(--stage);
-  }
+  /* Bouton d'annonces activé : contour accentué et fond teinté (l'icône change aussi). Utilitaire :
+     il ne doit jamais peser plus que le podium. */
   .live-bar__toggle[aria-pressed="true"]::before,
   .live-bar__toggle[aria-pressed="true"]:hover::before {
-    background: var(--stage-ink);
-    border-color: var(--stage-ink);
+    background: color-mix(in srgb, var(--scene-focus) 14%, transparent);
+    border-color: var(--scene-focus);
   }
   /* Téléphone : pastille puis les deux boutons en icônes, sur une seule ligne. */
   @media (max-width: 39.99rem) {
     .live-bar {
-      flex-wrap: nowrap;
-      gap: 0 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.35rem;
       padding-right: 0;
     }
     .live-bar .live-pill {
       flex: 0 1 auto;
       font-size: 0.8rem;
-      padding-inline: 0.5rem 0.7rem;
+      padding-inline: 0.45rem 0.6rem;
     }
     .live-bar__pause,
     .live-bar__toggle {
       flex: none;
       min-width: 44px;
-      padding-inline: 0.7rem;
+      padding-inline: 0.6rem;
+      gap: 0.35rem;
+      font-size: 0.8125rem;
     }
+    .live-bar__pause {
+      margin-left: auto;
+    }
+    /* Nom complet lu, libellé court visible (contenu dans le nom : WCAG 2.5.3). */
     .live-bar__btn-label {
       position: absolute;
       width: 1px;
@@ -1082,7 +1083,8 @@
     }
   }
   @media (min-width: 40rem) {
-    .live-pill__short {
+    .live-pill__short,
+    .live-bar__btn-short {
       display: none;
     }
   }
@@ -1213,14 +1215,20 @@
     display: grid;
     justify-items: center;
     gap: 0.25rem;
-    padding: 0 0.1rem 0.8rem;
+    padding: 0 0.1rem 0.75rem;
     min-width: 0;
     width: 100%;
   }
+  .podium__avatar {
+    margin-bottom: 0.25rem;
+  }
   @media (min-width: 48rem) {
     .podium__team {
-      gap: 0.3rem;
-      padding-bottom: 1rem;
+      gap: 0.25rem;
+      padding-bottom: 1.25rem;
+    }
+    .podium__avatar {
+      margin-bottom: 0.5rem;
     }
   }
   .podium__crown {
@@ -1249,33 +1257,39 @@
   /* Une seule voix typographique : Anybody italique étroite, même largeur à toutes les places ;
      seule la taille dit le rang. */
   /* Nom sur une ligne à toutes les largeurs (troncature au besoin, le nom complet reste le nom du lien). */
-  /* Téléphone : le nom passe sur deux lignes plutôt que d'être tronqué. Ordinateur : une ligne. */
+  /* Noms en police de texte, grasse : lisibles à toutes les tailles (la police d'affichage est réservée
+     aux titres et aux chiffres). Téléphone : deux lignes réservées, le podium ne saute jamais quand un
+     nom long arrive en tête. Ordinateur : une ligne. */
   .podium__name {
+    display: block;
     max-width: 100%;
-    padding-inline: 0.2em;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 850;
-    font-stretch: 64%;
-    font-size: 0.95rem;
-    line-height: 1.1;
+    min-height: 2.5em;
+    padding-inline: 0.15em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1.25;
     text-wrap: balance;
     overflow-wrap: break-word;
     text-decoration: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
   }
   .podium__place--1 .podium__name {
-    font-size: 1.05rem;
+    font-size: 0.875rem;
   }
   @media (min-width: 48rem) {
     .podium__name {
-      font-stretch: 72%;
-      font-size: 1.25rem;
+      display: block;
+      min-height: 0;
+      font-size: 1.0625rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .podium__place--1 .podium__name {
-      font-size: 1.75rem;
+      font-size: 1.375rem;
     }
   }
   .podium__name:hover {
@@ -1358,14 +1372,14 @@
   }
   @media (min-width: 48rem) {
     .podium .avatar--lg {
-      width: 3.5rem;
-      height: 3.5rem;
-      font-size: 1.35rem;
+      width: 4rem;
+      height: 4rem;
+      font-size: 1.5rem;
     }
     .podium__place--1 .avatar--lg {
-      width: 4.5rem;
-      height: 4.5rem;
-      font-size: 1.75rem;
+      width: 5.75rem;
+      height: 5.75rem;
+      font-size: 2.25rem;
     }
   }
 
@@ -1376,29 +1390,63 @@
     width: 100%;
     display: grid;
     justify-items: center;
-    align-content: space-between;
-    padding-block: 0.5rem 0.55rem;
+    align-content: start;
+    padding-block: 0.6rem 0.5rem;
     color: var(--plinth-ink);
     transform-origin: bottom;
     box-shadow:
       inset 0 2px 0 rgb(255 255 255 / 0.8),
+      inset -12px 0 0 rgb(18 22 58 / 0.14),
       inset 0 -18px 30px -18px rgb(18 22 58 / 0.35),
       0 -10px 30px -6px color-mix(in srgb, var(--metal) 55%, transparent);
   }
   /* Thème clair : la marche se détache du plateau clair par une ombre portée bleutée, pas un contour. */
   :root:not([data-theme="dark"]) .plinth {
     box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.9),
+      inset 0 2px 0 #fff,
+      inset -12px 0 0 rgb(18 22 58 / 0.12),
       inset 0 -18px 30px -18px rgb(18 22 58 / 0.3),
-      0 22px 40px -18px rgb(30 40 120 / 0.45),
+      0 24px 40px -14px color-mix(in srgb, var(--metal-shade) 55%, transparent),
       0 -8px 28px -8px color-mix(in srgb, var(--metal) 70%, transparent);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .plinth {
       box-shadow:
         inset 0 2px 0 rgb(255 255 255 / 0.8),
+        inset -12px 0 0 rgb(18 22 58 / 0.14),
         inset 0 -18px 30px -18px rgb(18 22 58 / 0.35),
         0 -10px 30px -6px color-mix(in srgb, var(--metal) 55%, transparent);
+    }
+  }
+  .podium__place--1 {
+    --metal-shade: #b07a10;
+  }
+  .podium__place--2 {
+    --metal-shade: #4a5580;
+  }
+  .podium__place--3 {
+    --metal-shade: #9a5225;
+  }
+  /* Thème clair : l'argent est plus soutenu, sinon il se fond dans le plateau clair. */
+  :root:not([data-theme="dark"]) .podium__place--2 .plinth {
+    background: linear-gradient(160deg, #eef1fa, #bcc4dc 50%, #8b95b5);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .podium__place--2 .plinth {
+      background: linear-gradient(160deg, #f8f9fe, var(--silver) 50%, #a4adc8);
+    }
+  }
+  /* Thème clair : le sol est une ombre bleu nuit douce, pas une lueur (invisible sur fond clair). */
+  :root:not([data-theme="dark"]) .podium::after {
+    background:
+      radial-gradient(closest-side, rgb(18 22 58 / 0.16), transparent),
+      radial-gradient(closest-side, color-mix(in srgb, var(--gold) 30%, transparent) 40%, transparent);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .podium::after {
+      background:
+        radial-gradient(closest-side, color-mix(in srgb, var(--gold) 38%, transparent), transparent),
+        radial-gradient(closest-side, color-mix(in srgb, var(--scene-glow) 22%, transparent) 60%, transparent);
     }
   }
   /* Dessus de la marche, en perspective (plus clair que la face). */
@@ -1686,16 +1734,27 @@
   .disclosure {
     margin-top: 1rem;
   }
+  /* Même forme que les boutons fantômes (fond en biais), pas un rectangle à part. */
   .disclosure > summary {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 44px;
-    padding: 0.4rem 0.9rem;
-    border: 2px solid var(--control);
+    padding: 0.4rem 1.1rem;
     font-weight: 700;
     cursor: pointer;
     list-style: none;
+  }
+  .disclosure > summary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2px solid var(--control);
+    transform: skewX(var(--slant));
+    transition: background-color 160ms ease;
   }
   .disclosure > summary::-webkit-details-marker {
     display: none;
@@ -1709,7 +1768,7 @@
     transform: rotate(180deg);
   }
   @media (hover: hover) and (pointer: fine) {
-    .disclosure > summary:hover {
+    .disclosure > summary:hover::before {
       background: var(--surface-2);
     }
   }
@@ -1742,6 +1801,8 @@
   }
 
   /* Badge de rang : parallélogramme, métal pour le top 3 */
+  /* Badge de rang : parallélogramme. Métal plein pour le top 3, simple contour au-delà :
+     les trois premiers restent les plus lourds visuellement. */
   .rank-badge {
     position: relative;
     isolation: isolate;
@@ -1754,38 +1815,34 @@
     font-style: italic;
     font-weight: 900;
     font-stretch: 64%;
-    font-size: 1.5rem;
-    color: var(--stage-ink);
+    font-size: 1.4rem;
+    color: var(--muted);
   }
   .rank-badge::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--stage);
+    border: 1.5px solid var(--control);
     transform: skewX(var(--slant));
   }
   .rank-badge--1,
   .rank-badge--2,
   .rank-badge--3 {
     color: var(--plinth-ink);
+    font-size: 1.5rem;
   }
   .rank-badge--1::before {
+    border: 0;
     background: var(--gold);
   }
   .rank-badge--2::before {
+    border: 0;
     background: var(--silver);
   }
   .rank-badge--3::before {
+    border: 0;
     background: var(--bronze);
-  }
-  :root[data-theme="dark"] .rank-badge:not(.rank-badge--1, .rank-badge--2, .rank-badge--3)::before {
-    background: var(--stage-2);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .rank-badge:not(.rank-badge--1, .rank-badge--2, .rank-badge--3)::before {
-      background: var(--stage-2);
-    }
   }
   .team-cell {
     display: flex;
@@ -2069,11 +2126,35 @@
     white-space: nowrap;
   }
   .data-table--live tbody tr > :nth-child(4) {
-    width: 4.5rem;
+    width: 30%;
+    min-width: 11rem;
   }
-  .data-table--live tbody tr > :nth-child(5) {
-    width: 24%;
-    min-width: 9rem;
+  /* Ligne 1 : « 1/5 terminés » à gauche, avancement moyen à droite ; ligne 2 : la barre. */
+  .progress-cell {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.3rem 0.75rem;
+  }
+  .progress-cell .meter {
+    display: contents;
+  }
+  .progress-cell .meter__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .progress-cell .meter__value {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .progress-cell__done {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+  .progress-cell__done b {
+    color: var(--ink);
   }
   .data-table--live tbody tr > :last-child {
     width: 6.5rem;
@@ -2099,11 +2180,9 @@
     font-size: 0.875rem;
   }
   /* Évolution : une seule forme (pastille en biais) pour toutes les valeurs, « = » compris. */
-  .data-table--live .delta--same,
-  .rank-list .delta--same {
-    padding: 0.05rem 0.6rem 0.05rem 0.7rem;
-    background: color-mix(in srgb, var(--muted) 12%, transparent);
-    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  /* Stable : un simple « = » discret ; seules les vraies variations ont une pastille. */
+  .data-table--live .delta--same {
+    padding-left: 0.7rem;
   }
   .data-table--live .meter__track {
     height: 6px;
@@ -2335,11 +2414,11 @@
   }
   .feed > li {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 3rem 1fr auto;
     align-items: start;
-    gap: 0.15rem 0.75rem;
-    min-height: 4rem;
-    padding: 0.6rem 0;
+    gap: 0.15rem 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.55rem 0;
     border-top: 1px solid var(--line);
     max-width: none;
   }
@@ -2435,10 +2514,13 @@
     padding: 0.55rem 0;
     border-top: 1px solid var(--line);
   }
+  .side-card__list > li {
+    min-height: 3.5rem;
+  }
   .side-card__list .avatar {
-    width: 2.1rem;
-    height: 2.1rem;
-    font-size: 0.85rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1rem;
   }
 
   /* ---------- Fiche équipe : scène à la couleur de l'équipe ---------- */
@@ -2874,7 +2956,7 @@
     font-style: italic;
     font-weight: 900;
     font-stretch: 80%;
-    font-size: clamp(1rem, 0.8rem + 0.9vw, 1.45rem);
+    font-size: clamp(1.05rem, 0.8rem + 1.1vw, 1.75rem);
     line-height: 1.15;
     transform: translateX(-50%);
     clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
@@ -2895,7 +2977,7 @@
     white-space: nowrap;
   }
   .celebration__text {
-    padding: 0.4rem 1.3rem 0.45rem 0.9rem;
+    padding: 0.45rem 1.5rem 0.5rem 1rem;
     white-space: nowrap;
   }
   /* Téléphone : pleine largeur sans l'étiquette, le texte peut passer sur deux lignes (nom jamais coupé). */

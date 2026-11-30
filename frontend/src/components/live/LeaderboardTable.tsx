@@ -82,10 +82,7 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
               <th scope="col">Rang</th>
               <th scope="col">Équipe</th>
               <th scope="col">Évolution (1&nbsp;h)</th>
-              <th scope="col" className="num">
-                Défis
-              </th>
-              <th scope="col">Avancement</th>
+              <th scope="col">Progression</th>
               <th scope="col" className="num">
                 Points
               </th>
@@ -116,16 +113,16 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
                   <td>
                     <RankDelta delta={row.rankDelta} pop={isUpdated} />
                   </td>
-                  <td className="num done-cell">
-                    {row.completedChallenges}
-                    <span className="done-cell__of">/{challengeCount}</span>
-                    <span className="sr-only">
-                      {" "}
-                      défi{row.completedChallenges > 1 ? "s" : ""} terminé{row.completedChallenges > 1 ? "s" : ""}
-                    </span>
-                  </td>
                   <td>
-                    <ProgressMeter percent={row.progressPercent} label="Avancement" />
+                    {/* Défis terminés (entiers) et avancement moyen (barre) : deux mesures, une colonne. */}
+                    <span className="progress-cell">
+                      <span className="progress-cell__done">
+                        <b>{row.completedChallenges}</b>/{challengeCount}
+                        <span className="sr-only"> défi{row.completedChallenges > 1 ? "s" : ""} terminé{row.completedChallenges > 1 ? "s" : ""},</span>
+                        <span aria-hidden="true"> terminés</span>
+                      </span>
+                      <ProgressMeter percent={row.progressPercent} label="avancement moyen" />
+                    </span>
                   </td>
                   <td className="num">
                     <AnimatedNumber value={row.totalPoints} unit="points" className="points-cell" />
@@ -144,10 +141,11 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
           <dl className="legend-list">
             <dt>Évolution</dt>
             <dd>Places gagnées (▲) ou perdues (▼) sur la dernière heure.</dd>
-            <dt>Défis</dt>
-            <dd>Défis terminés sur le nombre de défis de la compétition.</dd>
-            <dt>Avancement</dt>
-            <dd>Moyenne de la progression sur tous les défis.</dd>
+            <dt>Progression</dt>
+            <dd>
+              Défis entièrement terminés (par exemple 1/5), et sous ce nombre la barre d&apos;avancement moyen : une équipe
+              peut avoir avancé sur plusieurs défis sans en avoir terminé un seul.
+            </dd>
           </dl>
           <p className="legend-title">Exploits (pictogrammes à côté du nom)</p>
         </AchievementRules>

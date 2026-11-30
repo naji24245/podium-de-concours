@@ -18,7 +18,8 @@ export function RankDelta({ delta, board = false, pop = false }: { delta: number
   if (delta === 0) {
     return (
       <span className="delta delta--same">
-        <span aria-hidden="true">=</span> Stable
+        <span aria-hidden="true">=</span>
+        <span className="sr-only">Stable</span>
       </span>
     );
   }

@@ -9,7 +9,6 @@ import { TeamAvatar } from "@/components/TeamAvatar";
 import { formatNumber, ordinal } from "@/lib/domain/format";
 import type { LiveRow } from "@/lib/domain/snapshot";
 
-const METAL = ["Or", "Argent", "Bronze"] as const;
 const MEDAL_SR = ["médaille d'or", "médaille d'argent", "médaille de bronze"] as const;
 /** Changement de marche : ressort sans rebond marqué, assez long pour que l'œil suive l'échange. */
 const SWAP = { type: "spring", duration: 0.95, bounce: 0.14 } as const;
@@ -97,9 +96,6 @@ export function Podium({ rows, animate, celebrate = 0 }: { rows: LiveRow[]; anim
               {i === 0 && celebrate > 0 && <span key={celebrate} className="plinth__flash" aria-hidden="true" />}
               <span className="plinth__rank" aria-hidden="true">
                 {row?.rank ?? i + 1}
-              </span>
-              <span className="plinth__label" aria-hidden="true">
-                {METAL[i]}
               </span>
               <span className="sr-only">
                 {ordinal(row?.rank ?? i + 1)} place, {MEDAL_SR[i]}

@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 
 // Or dominant (la marche du 1er), avec un peu de blanc et d'orange : les confettis célèbrent l'or.
-const COLORS = ["#F2C14E", "#FFE08A", "#D9A22C", "#F2C14E", "#FFFFFF", "#FF8A4C"];
+const COLORS = ["#F2C14E", "#D9A22C", "#B8860B", "#F2C14E", "#FF8A4C", "#8FA3FF"];
 const DURATION_MS = 1_800;
 const CONFETTI_DELAY_MS = 650;
 
@@ -28,7 +28,8 @@ function launchConfetti(canvas: HTMLCanvasElement) {
   const pieces = Array.from({ length: 110 }, () => ({
     x: W / 2 + (Math.random() - 0.5) * Math.min(W * 0.28, 320),
     y: originY,
-    vx: (Math.random() - 0.5) * 11,
+    // Gerbe proportionnelle à la scène : sur téléphone, elle reste au-dessus de la marche d'or.
+    vx: (Math.random() - 0.5) * Math.min(11, W / 45),
     vy: -7 - Math.random() * 9,
     size: 5 + Math.random() * 6,
     rot: Math.random() * Math.PI,

@@ -30,7 +30,7 @@ interface Props {
 
 /**
  * Barre de contexte du direct (comme le bandeau de course F1) : état à gauche, contrôles à droite,
- * sur une seule ligne fine. Sur téléphone, les deux boutons deviennent des icônes (leur nom reste lu).
+ * sur une seule ligne fine. Sur téléphone, les deux boutons prennent un libellé court (leur nom complet reste lu).
  */
 export function LiveStatusBar({ status, announcementsOn, onToggleAnnouncements, paused, onTogglePause }: Props) {
   const dot = paused ? "" : status === "live" ? "live-dot--live" : status === "demo" ? "live-dot--demo" : "";
@@ -47,6 +47,9 @@ export function LiveStatusBar({ status, announcementsOn, onToggleAnnouncements, 
       <button type="button" className="btn btn--ghost btn--sm live-bar__pause" onClick={onTogglePause}>
         {paused ? <Play aria-hidden="true" focusable="false" /> : <Pause aria-hidden="true" focusable="false" />}
         <span className="live-bar__btn-label">{paused ? "Reprendre le direct" : "Mettre le direct en pause"}</span>
+        <span className="live-bar__btn-short" aria-hidden="true">
+          {paused ? "Reprendre" : "Pause"}
+        </span>
       </button>
       {/* Bouton bascule (aria-pressed) : icône seule sur téléphone, le nom reste lu. */}
       <button
@@ -57,6 +60,9 @@ export function LiveStatusBar({ status, announcementsOn, onToggleAnnouncements, 
       >
         {announcementsOn ? <Megaphone aria-hidden="true" focusable="false" /> : <MegaphoneOff aria-hidden="true" focusable="false" />}
         <span className="live-bar__btn-label">Annoncer aux lecteurs d&apos;écran</span>
+        <span className="live-bar__btn-short" aria-hidden="true">
+          Annoncer
+        </span>
       </button>
     </div>
   );
