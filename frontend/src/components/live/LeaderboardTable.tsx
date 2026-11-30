@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { Timer } from "lucide-react";
-import { AchievementIcons } from "@/components/AchievementChips";
+import { AchievementIcons, AchievementRules } from "@/components/AchievementChips";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { ProgressMeter } from "@/components/ProgressMeter";
 import { RankBadge } from "@/components/RankBadge";
@@ -136,15 +136,21 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
           </tbody>
         </table>
       </div>
-      <div id="regle-departage" className="table-note">
-        <p className="m-0">
-          Départage : à points égaux, l&apos;équipe qui a terminé le plus de défis passe devant ; si l&apos;égalité persiste,
-          celle qui a atteint son total la première.
+      <div className="table-foot">
+        <p id="regle-departage" className="table-note">
+          Départage à points égaux : le plus de défis terminés, puis le premier arrivé à ce total.
         </p>
-        <p className="m-0">
-          Évolution : places gagnées (▲) ou perdues (▼) sur la dernière heure. Avancement : moyenne de la progression sur
-          tous les défis.
-        </p>
+        <AchievementRules summary="Comment lire le classement ?">
+          <dl className="legend-list">
+            <dt>Évolution</dt>
+            <dd>Places gagnées (▲) ou perdues (▼) sur la dernière heure.</dd>
+            <dt>Défis</dt>
+            <dd>Défis terminés sur le nombre de défis de la compétition.</dd>
+            <dt>Avancement</dt>
+            <dd>Moyenne de la progression sur tous les défis.</dd>
+          </dl>
+          <p className="legend-title">Exploits (pictogrammes à côté du nom)</p>
+        </AchievementRules>
       </div>
     </div>
   );

@@ -18,8 +18,8 @@ export function SiteHeader({ demo }: { demo: boolean }) {
     <header className="site-header">
       {demo && (
         <p className="demo-banner">
-          <strong>Mode démo</strong> : données fictives et mises à jour simulées
-          <span className="demo-banner__more"> (aucune clé Supabase configurée)</span>.
+          <strong>Mode démo</strong> : données fictives
+          <span className="demo-banner__more"> et mises à jour simulées (aucune clé Supabase configurée)</span>.
         </p>
       )}
       <div className="container site-header__inner">

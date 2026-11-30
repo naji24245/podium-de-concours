@@ -64,6 +64,8 @@ export function ThemeToggle() {
       <Moon aria-hidden="true" focusable="false" />
       {/* Sur téléphone, l'icône seule ; le nom reste « Thème sombre » pour tous. */}
       <span className="theme-toggle__label">Thème sombre</span>
+      {/* Interrupteur visuel : l'état se voit sans lire (aria-pressed le donne aux lecteurs d'écran). */}
+      <span className="theme-toggle__switch" aria-hidden="true" />
     </button>
   );
 }

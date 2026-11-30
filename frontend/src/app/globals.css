@@ -41,7 +41,7 @@
   --scene-2: #d9e0f5;
   --scene-ink: #0f1535;
   --scene-muted: #434c72;
-  --scene-gold: #7d4f00;
+  --scene-gold: #8a5c00;
   --scene-hot: #a63c0b;
   --scene-focus: #2a3fd4;
   --scene-dot: #2a3fd4;
@@ -368,6 +368,33 @@
     }
   }
   /* Thème sombre actif : bouton « allumé » (fond clair, texte nuit), l'état se voit sans le lire. */
+  .theme-toggle__switch {
+    position: relative;
+    flex: none;
+    width: 1.9rem;
+    height: 1.05rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+  }
+  .theme-toggle__switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+    transition: transform 200ms var(--ease-out);
+  }
+  .theme-toggle[aria-pressed="true"] .theme-toggle__switch::after {
+    transform: translateX(0.85rem);
+  }
+  @media (max-width: 39.99rem) {
+    .theme-toggle__switch {
+      display: none;
+    }
+  }
   .site-header .theme-toggle[aria-pressed="true"] {
     color: var(--stage);
   }
@@ -905,9 +932,8 @@
   :root:not([data-theme="dark"]) .stage::before {
     background:
       radial-gradient(60% 70% at 50% 0%, rgb(255 255 255 / 0.95), transparent 70%),
-      conic-gradient(from 168deg at 50% -10%, transparent 0deg, rgb(255 255 255 / 0.7) 6deg, transparent 13deg),
-      conic-gradient(from 150deg at 18% -10%, transparent 0deg, color-mix(in srgb, var(--flare) 14%, transparent) 7deg, transparent 15deg),
-      conic-gradient(from 195deg at 82% -10%, transparent 0deg, color-mix(in srgb, var(--signal) 22%, transparent) 7deg, transparent 15deg);
+      radial-gradient(40% 50% at 50% 55%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%),
+      linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--signal) 10%, transparent));
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .stage::before {
@@ -974,8 +1000,10 @@
     justify-content: space-between;
     gap: 0.25rem 2rem;
   }
+  /* Le podium est le héros : le titre de page reste un titre d'habillage, pas une affiche. */
   .live-head__title {
     margin: 0;
+    font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
   }
   .live-head__meta {
     margin: 0;
@@ -1006,34 +1034,34 @@
   .live-bar__pause {
     margin-left: auto;
   }
-  .live-bar__check {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    cursor: pointer;
+  /* Bouton d'annonces activé : fond plein, l'état se voit sans le lire. */
+  .live-bar__toggle[aria-pressed="true"] {
+    color: var(--stage);
   }
-  .live-bar__check input {
-    /* 24 px : taille de cible minimale (WCAG 2.5.8) */
-    width: 1.5rem;
-    height: 1.5rem;
-    accent-color: var(--scene-focus);
+  .live-bar__toggle[aria-pressed="true"]::before,
+  .live-bar__toggle[aria-pressed="true"]:hover::before {
+    background: var(--stage-ink);
+    border-color: var(--stage-ink);
   }
-  /* Téléphone : pastille + pause (icône) sur une ligne, la case à cocher dessous. */
+  /* Téléphone : pastille puis les deux boutons en icônes, sur une seule ligne. */
   @media (max-width: 39.99rem) {
     .live-bar {
-      gap: 0 0.75rem;
+      flex-wrap: nowrap;
+      gap: 0 0.5rem;
       padding-right: 0;
     }
     .live-bar .live-pill {
       flex: 0 1 auto;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      padding-inline: 0.5rem 0.7rem;
     }
-    .live-bar__pause {
+    .live-bar__pause,
+    .live-bar__toggle {
+      flex: none;
       min-width: 44px;
-      padding-inline: 0.75rem;
+      padding-inline: 0.7rem;
     }
-    .live-bar__pause-label {
+    .live-bar__btn-label {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -1041,11 +1069,21 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .live-bar__check {
-      flex-basis: 100%;
-      min-height: 40px;
-      font-size: 0.85rem;
-      border-top: 1px solid color-mix(in srgb, var(--stage-muted) 20%, transparent);
+    .live-head__dates {
+      display: none;
+    }
+    .live-pill__full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 40rem) {
+    .live-pill__short {
+      display: none;
     }
   }
   .btn--sm {
@@ -1088,39 +1126,57 @@
      (il ne recouvre jamais une équipe), puis les trois marches posées sur le sol éclairé. */
   .podium-zone {
     position: relative;
-    padding-top: 2.75rem;
+    padding-top: 3.25rem;
   }
   @media (min-width: 48rem) {
     .podium-zone {
-      padding-top: 3rem;
+      padding-top: 3.75rem;
     }
   }
-  /* Sol du plateau : lueur dorée sous les marches. */
-  .podium-zone::after {
+  /* Sol du plateau : une ellipse éclairée sur laquelle les marches sont posées (plus de reflets
+     marche par marche, qui faisaient croire à un podium coupé). */
+  .podium {
+    position: relative;
+  }
+  .podium::after {
     content: "";
     position: absolute;
     left: 50%;
-    bottom: -1rem;
-    width: min(100%, 64rem);
-    height: 5rem;
-    transform: translateX(-50%);
-    background: radial-gradient(50% 100% at 50% 50%, color-mix(in srgb, var(--gold) 24%, transparent), transparent 70%);
-    pointer-events: none;
+    bottom: -1.6rem;
     z-index: -1;
+    width: 118%;
+    height: 3.2rem;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--gold) 38%, transparent), transparent),
+      radial-gradient(closest-side, color-mix(in srgb, var(--scene-glow) 22%, transparent) 60%, transparent);
+    pointer-events: none;
+  }
+  /* Ligne d'horizon : le bord avant du plateau, filet lumineux sous les marches. */
+  .podium::before {
+    content: "";
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--gold) 70%, transparent) 30%, color-mix(in srgb, var(--gold) 70%, transparent) 70%, transparent);
+    pointer-events: none;
   }
   .podium {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
     align-items: end;
     gap: 0.35rem;
-    margin: 0;
+    margin: 0 0 1.75rem;
     padding: 0;
     list-style: none;
   }
   @media (min-width: 48rem) {
     .podium {
-      gap: 1rem;
-      max-width: 54rem;
+      gap: 0.75rem;
+      max-width: 60rem;
       margin-inline: auto;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
     }
@@ -1152,6 +1208,8 @@
     grid-row: 1;
   }
   .podium__team {
+    position: relative;
+    z-index: 1; /* au-dessus des marches pendant un changement de place */
     display: grid;
     justify-items: center;
     gap: 0.25rem;
@@ -1190,31 +1248,34 @@
   }
   /* Une seule voix typographique : Anybody italique étroite, même largeur à toutes les places ;
      seule la taille dit le rang. */
+  /* Nom sur une ligne à toutes les largeurs (troncature au besoin, le nom complet reste le nom du lien). */
+  /* Téléphone : le nom passe sur deux lignes plutôt que d'être tronqué. Ordinateur : une ligne. */
   .podium__name {
     max-width: 100%;
+    padding-inline: 0.2em;
     font-family: var(--font-display);
     font-style: italic;
     font-weight: 850;
-    font-stretch: 72%;
+    font-stretch: 64%;
     font-size: 0.95rem;
-    line-height: 1.05;
-    overflow-wrap: break-word;
+    line-height: 1.1;
     text-wrap: balance;
+    overflow-wrap: break-word;
     text-decoration: none;
   }
   .podium__place--1 .podium__name {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
   @media (min-width: 48rem) {
     .podium__name {
-      font-size: 1.5rem;
+      font-stretch: 72%;
+      font-size: 1.25rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      padding-inline: 0.2em;
     }
     .podium__place--1 .podium__name {
-      font-size: 2rem;
+      font-size: 1.75rem;
     }
   }
   .podium__name:hover {
@@ -1248,21 +1309,17 @@
     }
   }
   .podium__unit {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--stage-muted);
   }
   /* Écart au leader : la course se lit sur le podium même. */
   .podium__gap {
-    font-size: 0.75rem;
+    margin-top: 0.15rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
     color: var(--stage-muted);
     font-variant-numeric: tabular-nums;
-  }
-  @media (min-width: 48rem) {
-    .podium__gap {
-      font-size: 0.85rem;
-    }
   }
   .podium__empty {
     color: var(--stage-muted);
@@ -1318,9 +1375,9 @@
     isolation: isolate;
     width: 100%;
     display: grid;
-    place-items: start center;
-    align-content: start;
-    padding-top: 0.6rem;
+    justify-items: center;
+    align-content: space-between;
+    padding-block: 0.5rem 0.55rem;
     color: var(--plinth-ink);
     transform-origin: bottom;
     box-shadow:
@@ -1356,15 +1413,6 @@
     filter: brightness(1.22);
     clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
   }
-  /* Reflet de la marche sur le sol du plateau. */
-  .podium > li::after {
-    content: "";
-    display: block;
-    width: 100%;
-    height: 1.75rem;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--metal) 30%, transparent), transparent);
-    pointer-events: none;
-  }
   /* Halo derrière l'équipe en tête. */
   .podium__place--1::before {
     content: "";
@@ -1393,15 +1441,15 @@
   }
   .podium__place--1 .plinth {
     background: linear-gradient(160deg, #ffe08a, var(--gold) 45%, #d9a22c);
-    height: 6.5rem;
+    height: 7rem;
   }
   .podium__place--2 .plinth {
     background: linear-gradient(160deg, #f8f9fe, var(--silver) 50%, #a4adc8);
-    height: 4.75rem;
+    height: 5.25rem;
   }
   .podium__place--3 .plinth {
     background: linear-gradient(160deg, #f6bd92, var(--bronze) 50%, #c2733d);
-    height: 3.75rem;
+    height: 4.25rem;
   }
   .podium__place--3 .plinth__rank,
   .podium__place--2 .plinth__rank {
@@ -1409,26 +1457,26 @@
   }
   @media (min-width: 48rem) {
     .plinth {
-      padding-top: 0.9rem;
+      padding-block: 0.75rem 0.8rem;
     }
     .plinth__rank {
-      font-size: 5rem;
+      font-size: 6.5rem;
     }
     .podium__place--3 .plinth__rank,
     .podium__place--2 .plinth__rank {
-      font-size: 3.75rem;
+      font-size: 4.25rem;
     }
     .plinth__label {
-      font-size: 0.85rem;
+      font-size: 0.8125rem;
     }
     .podium__place--1 .plinth {
-      height: 10rem;
+      height: 11.5rem;
     }
     .podium__place--2 .plinth {
-      height: 7rem;
+      height: 8rem;
     }
     .podium__place--3 .plinth {
-      height: 5.25rem;
+      height: 6.25rem;
     }
   }
 
@@ -1941,8 +1989,8 @@
   }
   @media (min-width: 64rem) {
     .board-layout {
-      grid-template-columns: minmax(0, 1fr) 21rem;
-      gap: 3rem;
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      gap: 2.5rem;
     }
   }
   .section-head {
@@ -2033,6 +2081,7 @@
   }
   .data-table--live .team-cell {
     min-width: 10rem;
+    white-space: nowrap;
   }
   .done-cell {
     font-weight: 700;
@@ -2047,7 +2096,14 @@
   .data-table--live .meter {
     min-width: 0;
     gap: 0.6rem;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
+  }
+  /* Évolution : une seule forme (pastille en biais) pour toutes les valeurs, « = » compris. */
+  .data-table--live .delta--same,
+  .rank-list .delta--same {
+    padding: 0.05rem 0.6rem 0.05rem 0.7rem;
+    background: color-mix(in srgb, var(--muted) 12%, transparent);
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   }
   .data-table--live .meter__track {
     height: 6px;
@@ -2065,7 +2121,7 @@
     font-weight: 800;
     font-stretch: 78%;
     font-variant-numeric: tabular-nums;
-    font-size: 1.4rem;
+    font-size: 1.375rem;
     line-height: 1;
     white-space: nowrap;
   }
@@ -2113,6 +2169,14 @@
     min-width: 0;
     gap: 0.6rem;
   }
+  /* Exploits en ligne après le nom (pas en pastille sur le coin de l'avatar). */
+  .rank-list .team-cell .achievement-icons {
+    position: static;
+    margin-left: 0.35rem;
+  }
+  .rank-list .team-cell .achievement-icon {
+    box-shadow: none;
+  }
   .rank-list .team-cell a {
     line-height: 1.2;
   }
@@ -2138,11 +2202,44 @@
     font-size: 1.3rem;
   }
 
-  /* Colonne latérale : fil d'activité puis équipes en attente. */
-  .board-side {
+  /* Pied du tableau : règle de départage sur une ligne, légende repliable à droite. */
+  .table-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .table-foot .table-note {
+    margin: 0;
+    flex: 1 1 18rem;
+    padding-top: 0.6rem;
+  }
+  .table-foot .disclosure {
+    margin-top: 0;
+  }
+  .table-foot .disclosure[open] {
+    flex-basis: 100%;
+  }
+  .legend-list {
     display: grid;
-    align-content: start;
-    gap: 2.5rem;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0 0 1rem;
+  }
+  .legend-list dt {
+    font-weight: 700;
+  }
+  .legend-list dd {
+    margin: 0;
+  }
+  .legend-title {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+  .board + .side-card {
+    margin-top: 2rem;
   }
   .feed-more {
     margin-top: 0.75rem;
@@ -2241,7 +2338,8 @@
     grid-template-columns: auto 1fr auto;
     align-items: start;
     gap: 0.15rem 0.75rem;
-    padding: 0.65rem 0;
+    min-height: 4rem;
+    padding: 0.6rem 0;
     border-top: 1px solid var(--line);
     max-width: none;
   }
@@ -2256,8 +2354,25 @@
     padding-top: 0.1rem;
   }
   .feed__team {
+    min-width: 0;
     font-weight: 700;
     color: var(--ink);
+  }
+  /* Classement : heure, équipe et points sur la première ligne, le détail dessous sur toute la largeur. */
+  .feed__item--team {
+    grid-template-areas: "time team points" ". detail detail";
+  }
+  .feed__item--team time {
+    grid-area: time;
+  }
+  .feed__item--team .feed__team {
+    grid-area: team;
+  }
+  .feed__item--team .feed__points {
+    grid-area: points;
+  }
+  .feed__item--team .feed__detail {
+    grid-area: detail;
   }
   .feed__points {
     font-family: var(--font-display);
@@ -2794,10 +2909,17 @@
       justify-content: center;
       text-align: center;
     }
+    .celebration {
+      top: 0;
+      flex-direction: column;
+      align-items: center;
+    }
     .celebration__tag {
-      display: none;
+      padding: 0.1rem 0.6rem;
+      font-size: 0.65rem;
     }
     .celebration__text {
+      padding-block: 0.25rem 0.4rem;
       padding-inline: 0.75rem;
       white-space: normal;
       text-wrap: balance;

@@ -2,7 +2,6 @@
 
 import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AchievementRules } from "@/components/AchievementChips";
 import { achievementDef } from "@/lib/domain/achievements";
 import { formatDate, formatPoints, formatTime, ordinal } from "@/lib/domain/format";
 import type { LiveSnapshot } from "@/lib/domain/snapshot";
@@ -105,9 +104,11 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
             <h1 className="live-head__title">Classement en direct</h1>
             <p className="live-head__meta stage__muted">
               {competition.name}
-              <span aria-hidden="true"> · </span>
-              <span className="whitespace-nowrap">
-                du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
+              <span className="live-head__dates">
+                <span aria-hidden="true"> · </span>
+                <span className="whitespace-nowrap">
+                  du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
+                </span>
               </span>
               <span aria-hidden="true"> · </span>
               <span className="whitespace-nowrap">
@@ -175,17 +176,14 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
             challengeCount={snapshot.challengeCount}
             updated={updated}
           />
-          <AchievementRules />
+          <WaitingTeams rows={snapshot.waiting} />
         </section>
-        <aside aria-label="Fil d'activité et équipes en attente" className="board-side min-w-0">
-          <section aria-labelledby="fil-titre">
-            <div className="section-head">
+        <aside aria-labelledby="fil-titre" className="board-side min-w-0">
+          <div className="section-head">
               <h2 id="fil-titre">Fil d&apos;activité</h2>
               {snapshot.feed.length > 0 && <p className="section-head__aside">Le plus récent en haut</p>}
             </div>
-            <ActivityFeed items={snapshot.feed} limit={6} />
-          </section>
-          <WaitingTeams rows={snapshot.waiting} />
+          <ActivityFeed items={snapshot.feed} limit={8} />
         </aside>
       </div>
     </MotionConfig>

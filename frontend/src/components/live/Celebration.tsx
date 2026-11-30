@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 // Or dominant (la marche du 1er), avec un peu de blanc et d'orange : les confettis célèbrent l'or.
 const COLORS = ["#F2C14E", "#FFE08A", "#D9A22C", "#F2C14E", "#FFFFFF", "#FF8A4C"];
 const DURATION_MS = 1_800;
+const CONFETTI_DELAY_MS = 650;
 
 function launchConfetti(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
@@ -66,7 +67,16 @@ export function Confetti({ burst }: { burst: number }) {
   useEffect(() => {
     if (!burst || !canvasRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    return launchConfetti(canvasRef.current);
+    // Les confettis partent quand le leader s'est posé sur sa marche (vol ≈ 0,6 s) : un temps à la fois.
+    const canvas = canvasRef.current;
+    let stop = () => {};
+    const t = setTimeout(() => {
+      stop = launchConfetti(canvas);
+    }, CONFETTI_DELAY_MS);
+    return () => {
+      clearTimeout(t);
+      stop();
+    };
   }, [burst]);
 
   return <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />;

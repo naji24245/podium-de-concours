@@ -45,22 +45,28 @@ export function ActivityFeed({ items, showTeam = true, limit }: { items: FeedIte
     <>
       <ol id={listId} className="feed">
         {shown.map((e) => (
-          <li key={e.id}>
+          <li key={e.id} className={showTeam ? "feed__item--team" : undefined}>
             <time dateTime={e.createdAt}>{formatTime(e.createdAt)}</time>
-            <p className="m-0 min-w-0">
-              {showTeam && (
-                <>
-                  <Link href={`/equipes/${e.teamId}`} className="feed__team">
-                    {e.teamName}
-                  </Link>
-                  <br />
-                </>
-              )}
-              <span className="feed__detail">{describeEvent(e)}</span>
-            </p>
-            <span className={`feed__points ${e.points > 0 ? "feed__points--plus" : "feed__points--minus"}`}>
-              {formatPoints(e.points, { signed: true })}
-            </span>
+            {showTeam ? (
+              <>
+                <Link href={`/equipes/${e.teamId}`} className="feed__team">
+                  {e.teamName}
+                </Link>
+                <span className={`feed__points ${e.points > 0 ? "feed__points--plus" : "feed__points--minus"}`}>
+                  {formatPoints(e.points, { signed: true })}
+                </span>
+                <span className="feed__detail">{describeEvent(e)}</span>
+              </>
+            ) : (
+              <>
+                <p className="m-0 min-w-0">
+                  <span className="feed__detail">{describeEvent(e)}</span>
+                </p>
+                <span className={`feed__points ${e.points > 0 ? "feed__points--plus" : "feed__points--minus"}`}>
+                  {formatPoints(e.points, { signed: true })}
+                </span>
+              </>
+            )}
           </li>
         ))}
       </ol>

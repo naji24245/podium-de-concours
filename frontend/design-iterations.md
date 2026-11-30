@@ -100,3 +100,20 @@ Causes structurelles et refontes :
 - C3/C8 : tableau pleine largeur avec du vide, fil en zigzag sur deux colonnes → grille tableau + colonne latérale, fil sur une colonne limité à 6 entrées.
 - C6 : trois signaux de couleur par ligne, chiffres en italique → lignes-surfaces neutres, points droits tabulaires, colonnes Défis / Avancement.
 - C7 : l'échange de marches n'était pas visible (même bloc qui changeait de `layoutId`, animation CSS d'entrée qui écrasait la transformation de Motion) → bloc par équipe (`key`), entrée CSS retirée après 1,6 s, vol du leader seul au premier plan, couronne, éclat, compteur depuis l'ancien total, bandeau en volet.
+
+## Tour 5
+
+Note de l'état du tour 4 (nouveau critique) :
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 7 | 7 | 6,5 | 7 | 7 | 7,5 | 7 | 6,5 | 7 | 7,5 | 6,5 | 7,0 |
+
+Causes structurelles et refontes :
+- C5/C11 : marches « coupées » par des reflets sombres marche par marche → sol elliptique éclairé et ligne d'horizon communs, marches plus hautes (184 / 128 / 100 px), numéro en grand, métal en bas de marche.
+- C7 : temps qui se chevauchent → l'équipe passe au-dessus des marches pendant le vol, confettis à 0,65 s (après le vol), bande réservée plus haute pour le bandeau, étiquette « À l'antenne » gardée sur téléphone.
+- C1/C9 : outils trop lourds avant le spectacle → titre plus discret (44 px), annonces en bouton bascule (icône sur téléphone), pastille courte sur téléphone, dates masquées sur téléphone, bandeau démo sur une ligne.
+- C2 : six tailles d'affichage → 44 / 28 / 20 pour les textes, 56 / 36 / 22 pour les chiffres ; libellés à 13 px minimum ; noms du podium sur une ligne (ordinateur).
+- C3/C8 : colonnes déséquilibrées, fil étroit à hauteurs irrégulières → colonne de 24 rem, lignes du fil sur deux rangs (heure, équipe, points / détail pleine largeur), équipes en attente sous le tableau, règles regroupées dans « Comment lire le classement ? ».
+- C4 : faisceaux colorés en clair → plateau clair éclairé par un halo blanc et un halo doré, or plus chaud (`#8A5C00`).
+- C6/C10 : Évolution en texte et en pastilles mélangés → une seule pastille ; pourcentages à 14 px ; interrupteur visuel sur le bouton de thème.

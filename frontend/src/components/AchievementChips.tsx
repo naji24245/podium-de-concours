@@ -1,4 +1,5 @@
 import { ChevronDown, CircleCheckBig, Flag, Flame, TrendingUp, Trophy } from "lucide-react";
+import type { ReactNode } from "react";
 import { ACHIEVEMENTS, achievementDef, type AchievementId } from "@/lib/domain/achievements";
 
 const ICONS = { "coup-d-envoi": Flag, "serie-de-3": Flame, remontada: TrendingUp, completiste: CircleCheckBig } as const;
@@ -29,15 +30,17 @@ export function AchievementIcons({ ids }: { ids: AchievementId[] }) {
   );
 }
 
-export function AchievementRules() {
+/** Légende repliable. `children` : explications placées avant la liste des exploits (classement). */
+export function AchievementRules({ summary = "Comment débloquer les exploits ?", children }: { summary?: string; children?: ReactNode }) {
   return (
     <details className="disclosure text-sm">
       <summary>
         <Trophy aria-hidden="true" focusable="false" />
-        Comment débloquer les exploits ?
+        {summary}
         <ChevronDown aria-hidden="true" focusable="false" />
       </summary>
       <div className="disclosure__body">
+      {children}
       <p className="mt-0">Les exploits sont calculés automatiquement à partir du journal des points. Ils ne rapportent pas de points.</p>
       <ul className="m-0 grid list-none gap-2 p-0">
         {ACHIEVEMENTS.map((a) => (
