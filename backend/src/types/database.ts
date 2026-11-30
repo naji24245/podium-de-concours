@@ -457,8 +457,8 @@ export type Database = {
           competition_id: string
           name: string
           slug: string
-          avatar_url: string
-          avatar_alt: string
+          avatar_url: string | null
+          avatar_alt: string | null
           color: string
           status: Database["public"]["Enums"]["team_status"]
           created_at: string
@@ -469,8 +469,8 @@ export type Database = {
           competition_id: string
           name: string
           slug: string
-          avatar_url: string
-          avatar_alt: string
+          avatar_url?: string | null
+          avatar_alt?: string | null
           color?: string
           status?: Database["public"]["Enums"]["team_status"]
           created_at?: string
@@ -481,8 +481,8 @@ export type Database = {
           competition_id?: string
           name?: string
           slug?: string
-          avatar_url?: string
-          avatar_alt?: string
+          avatar_url?: string | null
+          avatar_alt?: string | null
           color?: string
           status?: Database["public"]["Enums"]["team_status"]
           created_at?: string
@@ -622,6 +622,19 @@ export type Database = {
           p_new_best_score: number
           p_reason: string
           p_actor: string
+        }
+        Returns: Json
+      }
+      delete_team: {
+        Args: {
+          p_team_id: string
+        }
+        Returns: Json
+      }
+      leaderboard_at: {
+        Args: {
+          p_competition_id: string
+          p_at: string
         }
         Returns: Json
       }
