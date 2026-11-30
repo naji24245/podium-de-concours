@@ -56,15 +56,16 @@ export default function AccessibilityPage() {
           Stable »), les médailles ont un nom, les pourcentages sont écrits.
         </li>
         <li>
-          Animations du podium, bascule des chiffres et confettis désactivés lorsque le système demande de réduire les
-          animations. Les confettis ne clignotent pas et durent moins de 2 secondes.
+          Lorsque le système demande de réduire les animations, les déplacements (marches qui montent, équipes qui changent de
+          place, lignes qui glissent, compteurs de points) et les confettis sont supprimés : seuls de courts fondus restent.
+          Les confettis ne clignotent pas et durent moins de 2 secondes ; aucune animation ne tourne en boucle.
         </li>
       </ul>
       <h3>Lisibilité</h3>
       <ul>
         <li>
-          Police Atkinson Hyperlegible, conçue par le Braille Institute pour les personnes malvoyantes ; texte de 17 pixels
-          par défaut.
+          Texte courant en Lexend, police conçue pour la fluidité de lecture, à 16 pixels par défaut et agrandissable ; les
+          titres et les chiffres en Anybody, plus étroite, ne servent qu&apos;aux grands corps.
         </li>
         <li>
           Contrastes vérifiés automatiquement à chaque modification : au moins 4,5:1 pour le texte et 3:1 pour les
