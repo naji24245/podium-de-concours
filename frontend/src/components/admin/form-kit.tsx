@@ -291,7 +291,7 @@ export function ColorField({ name, label, hint, defaultValue, teamName }: { name
               </button>
             ))}
           </div>
-          <span className="inline-flex items-center gap-2 text-sm text-muted">
+          <span className="color-field__custom">
             <input
               id={id}
               name={name}
@@ -301,7 +301,8 @@ export function ColorField({ name, label, hint, defaultValue, teamName }: { name
               aria-invalid={error ? true : undefined}
               aria-describedby={describedBy(formId, name, hint, error)}
             />
-            Autre couleur : <span className="tnum">{color}</span>
+            <span className="whitespace-nowrap">Autre couleur</span>
+            <span className="color-field__code">{color}</span>
           </span>
         </div>
       </div>

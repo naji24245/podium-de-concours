@@ -24,10 +24,10 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <PageStage
-        title={<>Modifier « {team.name} »</>}
+        title={<>Modifier «&nbsp;{team.name}&nbsp;»</>}
         breadcrumb={<StageBreadcrumb items={[{ href: "/admin", label: "Gestion des équipes" }]} current={team.name} />}
       />
-      <div className="container mt-8 grid gap-8 lg:grid-cols-2">
+      <div className="container mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="infos-titre" className="panel">
           <h2 id="infos-titre" className="mt-0">
             Informations

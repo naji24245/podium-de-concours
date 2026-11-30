@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoAxeViolations, login, setTheme, TEAM_ID } from "./helpers";
+import { expectNoAxeViolations, expectReadableButtons, login, setTheme, TEAM_ID } from "./helpers";
 
 const PUBLIC_PAGES = [
   { name: "classement", path: "/" },
@@ -18,12 +18,14 @@ for (const theme of ["light", "dark"] as const) {
         await page.goto(p.path);
         await expect(page.locator("h1")).toBeVisible();
         await expectNoAxeViolations(page);
+        await expectReadableButtons(page);
       });
     }
 
     test("gestion des équipes connectée : aucune violation WCAG A/AA", async ({ page }) => {
       await login(page);
       await expectNoAxeViolations(page);
+      await expectReadableButtons(page);
     });
 
     test("formulaire en erreur : aucune violation WCAG A/AA", async ({ page }) => {

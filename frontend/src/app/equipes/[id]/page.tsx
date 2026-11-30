@@ -327,7 +327,7 @@ export default async function TeamPage({ params }: Props) {
           </section>
         </div>
 
-        <aside aria-labelledby="historique-titre" className="min-w-0">
+        <aside aria-labelledby="historique-titre" className="history-aside min-w-0">
           <h2 id="historique-titre" className="mt-0">
             Historique des points
           </h2>

@@ -329,6 +329,15 @@
       padding-block: 0.5rem;
     }
   }
+  /* Thème sombre actif : bouton « allumé » (fond clair, texte nuit), l'état se voit sans le lire. */
+  .site-header .theme-toggle[aria-pressed="true"] {
+    color: var(--stage);
+  }
+  .site-header .theme-toggle[aria-pressed="true"]::before,
+  .site-header .theme-toggle[aria-pressed="true"]:hover::before {
+    background: var(--stage-ink);
+    border-color: var(--stage-ink);
+  }
   .demo-banner__more {
     display: none;
   }
@@ -625,6 +634,21 @@
     align-items: center;
     gap: 1rem;
   }
+  .color-field__custom {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .color-field__code {
+    padding: 0.1rem 0.45rem;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+  }
   .swatches {
     display: flex;
     flex-wrap: wrap;
@@ -843,7 +867,7 @@
     background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--stage-ink) 3%, transparent) 3px 4px);
     pointer-events: none;
   }
-  .stage a {
+  .stage a:not(.btn) {
     color: var(--stage-ink);
   }
   .stage__muted {
@@ -933,11 +957,27 @@
     padding: 0;
     list-style: none;
   }
+  /* Ordinateur : marches resserrées au centre de la scène, le 1er nettement plus haut. */
   @media (min-width: 48rem) {
     .podium {
-      gap: 1.25rem;
-      margin-top: 2rem;
+      gap: 0.75rem;
+      max-width: 58rem;
+      margin: 0.5rem auto 0;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
     }
+  }
+  /* Sol du plateau : lueur sous les marches, pour que la scène ne s'arrête pas net. */
+  [aria-labelledby="podium-titre"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(100%, 70rem);
+    height: 4rem;
+    transform: translateX(-50%);
+    background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
   }
   .podium > li {
     max-width: none;
@@ -988,7 +1028,8 @@
     font-size: clamp(1.1rem, 0.85rem + 1.4vw, 1.75rem);
     line-height: 1.05;
     overflow-wrap: break-word;
-    hyphens: auto;
+    hyphens: manual;
+    text-wrap: balance;
     text-decoration: none;
   }
   .podium__place--1 .podium__name {
@@ -1110,7 +1151,7 @@
     top: -12%;
     height: 85%;
     z-index: -1;
-    background: radial-gradient(50% 50% at 50% 45%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 72%);
+    background: radial-gradient(50% 50% at 50% 45%, color-mix(in srgb, var(--gold) 42%, transparent), transparent 72%);
     pointer-events: none;
   }
   .plinth__rank {
@@ -1144,13 +1185,13 @@
   }
   @media (min-width: 48rem) {
     .podium__place--1 .plinth {
-      height: 13rem;
+      height: 15rem;
     }
     .podium__place--2 .plinth {
       height: 10rem;
     }
     .podium__place--3 .plinth {
-      height: 7.75rem;
+      height: 7.25rem;
     }
   }
 
@@ -1642,9 +1683,72 @@
     }
   }
   .progress-cell {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 15rem;
+  }
+  .progress-cell .meter {
+    flex: 1;
+  }
+  .progress-cell__done {
+    flex: none;
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .data-table--live tbody tr > :nth-child(4) {
+    width: 1%;
+    white-space: nowrap;
+  }
+  /* Carte du classement : liste (téléphone) ou tableau (ordinateur), puis la note de départage. */
+  .board-card {
+    background: var(--surface);
+    box-shadow: inset 0 3px 0 var(--link);
+  }
+  .board-card .table-scroll {
+    background: none;
+    box-shadow: none;
+    padding-top: 3px;
+  }
+  .rank-list {
+    margin: 0;
+    padding: 3px 0 0;
+    list-style: none;
+  }
+  .rank-list > li {
     display: grid;
-    gap: 0.15rem;
-    min-width: 10rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.55rem 0.9rem 0.55rem 0.85rem;
+    border-top: 1px solid var(--line);
+    box-shadow: inset 6px 0 0 var(--team-edge, var(--team, transparent));
+    max-width: none;
+  }
+  .rank-list > li:first-child {
+    border-top: 0;
+  }
+  .rank-list > li.is-updated {
+    background: color-mix(in srgb, var(--signal) 18%, var(--surface));
+  }
+  .rank-list .team-cell {
+    min-width: 0;
+  }
+  .rank-list .team-cell a {
+    line-height: 1.2;
+  }
+  .rank-list .delta {
+    font-size: 0.8rem;
+  }
+  :root[data-theme="dark"] .rank-list > li {
+    --team-edge: color-mix(in srgb, var(--team, transparent) 70%, white);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .rank-list > li {
+      --team-edge: color-mix(in srgb, var(--team, transparent) 70%, white);
+    }
   }
 
   /* ---------- Exploits ---------- */
@@ -2111,12 +2215,28 @@
     height: 1em;
   }
 
+  .site-footer {
+    margin-top: 4rem;
+  }
+  /* Le plateau des pages d'erreur et 404 touche le pied de page. */
+  main:has(> .stage--fill) + .site-footer {
+    margin-top: 0;
+  }
+  /* Fiche équipe : l'historique reste visible pendant qu'on lit le reste. */
+  @media (min-width: 64rem) {
+    .history-aside {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+    }
+  }
+
   /* ---------- Pages d'erreur et 404 : le plateau occupe l'écran, podium en filigrane ---------- */
   .stage--fill {
     flex: 1;
     display: flex;
     flex-direction: column;
-    min-height: max(30rem, calc(100svh - 9rem));
+    min-height: max(26rem, calc(100svh - 14rem));
   }
   .ghost-podium {
     display: grid;
@@ -2125,7 +2245,7 @@
     gap: 0.4rem;
     width: min(100% - 2rem, 56rem);
     margin: auto auto 0;
-    padding-top: 2.5rem;
+    padding-top: 2rem;
   }
   @media (min-width: 48rem) {
     .ghost-podium {
@@ -2214,10 +2334,25 @@
   /* Téléphone : pleine largeur, sur deux lignes si besoin : le nom n'est jamais coupé. */
   @media (max-width: 39.99rem) {
     .celebration {
+      left: 0;
+      top: -0.5rem;
       width: 100%;
       max-width: none;
+      transform: none;
+      clip-path: none;
       white-space: normal;
       text-wrap: balance;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .celebration {
+        animation-name: celebrate-in-mobile;
+      }
+      @keyframes celebrate-in-mobile {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+      }
     }
   }
   @media (prefers-reduced-motion: no-preference) {

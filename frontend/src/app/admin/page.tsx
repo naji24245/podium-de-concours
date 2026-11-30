@@ -199,8 +199,8 @@ export default async function AdminPage({ searchParams }: Props) {
                       <th scope="col" className="num">
                         Points
                       </th>
-                      <th scope="col">
-                        <span className="sr-only">Actions</span>
+                      <th scope="col" className="w-px">
+                        Action
                       </th>
                     </tr>
                   </thead>

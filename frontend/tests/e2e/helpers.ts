@@ -45,3 +45,39 @@ export async function expectVisibleFocus(page: Page) {
   expect(outline!.style).not.toBe("none");
   expect(outline!.width).toBeGreaterThanOrEqual(2);
 }
+
+/**
+ * Contraste du texte des boutons sur leur fond biseauté. axe ne le voit pas : le fond est porté
+ * par le pseudo-élément ::before. On calcule le rapport WCAG pour chaque .btn visible.
+ */
+export async function expectReadableButtons(page: Page) {
+  const failures = await page.evaluate(() => {
+    const parse = (c: string) => {
+      const m = c.match(/rgba?\(([^)]+)\)/);
+      if (!m) return null;
+      const [r, g, b, a = "1"] = m[1]!.split(/[ ,/]+/).filter(Boolean);
+      return { rgb: [r, g, b].map(Number), a: Number(a) };
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+    };
+    const ratio = (x: number[], y: number[]) => {
+      const [l1, l2] = [lum(x), lum(y)].sort((p, q) => q - p);
+      return (l1! + 0.05) / (l2! + 0.05);
+    };
+    return [...document.querySelectorAll<HTMLElement>(".btn")]
+      .filter((el) => el.offsetParent !== null)
+      .flatMap((el) => {
+        const fg = parse(getComputedStyle(el).color);
+        const bg = parse(getComputedStyle(el, "::before").backgroundColor);
+        if (!fg || !bg || bg.a < 0.99) return []; // bouton fantôme : fond de la page, déjà vérifié par axe
+        const r = ratio(fg.rgb, bg.rgb);
+        return r < 4.5 ? [`${el.textContent?.trim()} : ${r.toFixed(2)}:1`] : [];
+      });
+  });
+  expect(failures).toEqual([]);
+}

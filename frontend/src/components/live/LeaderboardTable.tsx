@@ -42,10 +42,35 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
     );
   }
   return (
-    <>
-      <div className="table-scroll" role="region" aria-labelledby="classement-titre" tabIndex={0}>
+    <div className="board-card">
+      {/* Téléphone : liste de lignes compactes (rang, équipe, évolution, points) ; le détail est sur la fiche. */}
+      <ol className="rank-list sm:hidden" aria-label={`Classement des ${rows.length} équipe${rows.length > 1 ? "s" : ""} en course`}>
+        {rows.map((row) => (
+          <motion.li
+            key={row.teamId}
+            layout="position"
+            transition={REORDER}
+            className={updated.has(row.teamId) ? "is-updated" : undefined}
+            style={{ "--team": row.color } as CSSProperties}
+          >
+            <RankBadge rank={row.rank} />
+            <span className="team-cell">
+              <TeamAvatar name={row.name} color={row.color} />
+              <span className="min-w-0">
+                <Link href={`/equipes/${row.teamId}`}>{row.name}</Link>
+                <AchievementIcons ids={row.achievements} />
+                <span className="block">
+                  <RankDelta delta={row.rankDelta} pop={updated.has(row.teamId)} />
+                </span>
+              </span>
+            </span>
+            <AnimatedNumber value={row.totalPoints} unit="points" className="points-cell" />
+          </motion.li>
+        ))}
+      </ol>
+      <div className="table-scroll hidden sm:block" role="region" aria-labelledby="classement-titre" tabIndex={0}>
         <table className="data-table data-table--live" aria-describedby="regle-departage">
-          <caption id="classement-titre">
+          <caption id="classement-titre" className="sr-only">
             Classement des {rows.length} équipe{rows.length > 1 ? "s" : ""} en course
           </caption>
           <thead>
@@ -91,10 +116,13 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
                   <td>
                     <span className="progress-cell">
                       <ProgressMeter percent={row.progressPercent} label="Avancement" />
-                      <span className="text-sm text-muted">
-                        {row.completedChallenges > 1
-                          ? `${row.completedChallenges} défis terminés sur ${challengeCount}`
-                          : `${row.completedChallenges} défi terminé sur ${challengeCount}`}
+                      <span className="progress-cell__done">
+                        {row.completedChallenges}/{challengeCount}
+                        <span className="sr-only">
+                          {" "}
+                          défi{row.completedChallenges > 1 ? "s" : ""} terminé{row.completedChallenges > 1 ? "s" : ""}
+                        </span>
+                        <span aria-hidden="true"> défis</span>
                       </span>
                     </span>
                   </td>
@@ -103,7 +131,8 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
             })}
           </tbody>
         </table>
-        <div id="regle-departage" className="table-note">
+      </div>
+      <div id="regle-departage" className="table-note">
         <p className="m-0">
           Règle de départage : à points égaux, l&apos;équipe qui a terminé le plus de défis passe devant ; si l&apos;égalité
           persiste, c&apos;est celle qui a atteint son total la première.
@@ -112,8 +141,7 @@ export function LeaderboardTable({ rows, challengeCount, updated }: Props) {
           Évolution : places gagnées (▲) ou perdues (▼) sur la dernière heure. Avancement : moyenne de la progression sur
           tous les défis.
         </p>
-        </div>
       </div>
-    </>
+    </div>
   );
 }

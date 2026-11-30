@@ -55,3 +55,30 @@ Défauts relevés :
 8. Note de départage et lien des exploits qui flottent hors conteneur.
 9. Déclaration : 550 px vides à droite.
 10. Fiche équipe : tous les chiffres au même poids ; badges officiels sans visuel ; guillemet orphelin dans l'historique.
+
+## Tour 3
+
+| Page | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | Moy. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| classement | 7,5 | 7 | 6,5 | 7,5 | 7 | 6,5 | 7,5 | 7 | 5 | 8 | 6,5 | 6,9 |
+| equipe | 8 | 7,5 | 6 | 7 | 8 | 6 | 6,5 | 7 | 7,5 | 8 | 6 | 7,1 |
+| admin-connexion | 7,5 | 7,5 | 7,5 | 6,5 | 6 | 7,5 | 7 | 7 | 8 | 8 | 7,5 | 7,3 |
+| admin | 7 | 7 | 6,5 | 6 | 5,5 | 7 | 7 | 6,5 | 7,5 | 8 | 6 | 6,7 |
+| admin-equipe | 7 | 7 | 6 | 6 | 5 | 7 | 7 | 6,5 | 7 | 8 | 6 | 6,6 |
+| accessibilite | 7,5 | 7 | 7 | 6 | 5,5 | 7,5 | 6,5 | 7 | 7,5 | 8 | 7,5 | 7,0 |
+| 404 | 7,5 | 8 | 6 | 7,5 | 7,5 | 7 | 6 | 7 | 7 | 7,5 | 5 | 6,9 |
+| etats | 7,5 | 7,5 | 7 | 7,5 | 7,5 | 7,5 | 6,5 | 8 | 7 | 8 | 6,5 | 7,3 |
+
+Défauts relevés :
+1. Classement sur téléphone : tableau coupé, noms sur deux lignes : il faut une vraie liste.
+2. Fiche équipe : jauges vides sur ordinateur. Cause trouvée : artefact de capture (la capture pleine page change la largeur un instant, le tableau `hidden sm:block` est réaffiché et l'animation repart). Captures refaites avec une fenêtre de la hauteur de la page.
+3. 404 en sombre : texte du bouton illisible (`.stage a` écrasait la couleur du bouton). Vrai défaut de contraste, non détecté par axe (fond porté par un pseudo-élément).
+4. Animation sur téléphone : le bandeau laisse dépasser le titre « Podium », nom du leader coupé en trois.
+5. Podium : marches trop larges, 1er pas assez haut, halo faible, pied de scène qui coupe net.
+6. Tableau : deux titres empilés, colonne Évolution trop large, progression lue en trois endroits.
+7. 404 et erreur : bande vide avant le pied de page (marge du pied de page).
+8. Fiche équipe : colonne de droite vide sous l'historique.
+9. Couleur d'équipe : « Autre couleur : » coupé ; colonne d'action sans en-tête.
+10. Modification d'équipe : cartes déséquilibrées, guillemet orphelin ; bouton de thème dont l'état ne se voit pas.
+
+Corrections du tour 3 appliquées (liste mobile du classement, contraste du bouton 404 et test associé, podium resserré, pied de scène, historique fixe, couleur d'équipe, bouton de thème à état visible). Boucle mise en pause à la demande le 30/11 : ces corrections n'ont pas encore été notées par le critique (prochain tour = tour 4).
