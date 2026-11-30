@@ -16,6 +16,8 @@ import { WaitingTeams } from "./WaitingTeams";
 
 const HIGHLIGHT_MS = 2_500;
 const CELEBRATION_MS = 4_000;
+/** Nouveau leader : le tableau, le fil et les écarts attendent que le leader se soit posé (vol ≈ 0,6 s). */
+const LEADER_HOLD_MS = 900;
 const ANNOUNCE_KEY = "podium-annonces";
 
 function readAnnouncePref(): boolean {
@@ -51,9 +53,17 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
   const [celebration, setCelebration] = useState<{ message: string | null; burst: number }>({ message: null, burst: 0 });
   const celebrationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // Fin de la retenue du tableau (horodatage) quand un nouveau leader vole vers la 1re marche.
+  const holdUntil = useRef(0);
+  const [holding, setHolding] = useState(false);
+
   const onChanges = useCallback(
     (changes: LiveChanges) => {
       announce(changeMessages(changes));
+      if (changes.newLeader && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        holdUntil.current = Date.now() + LEADER_HOLD_MS;
+        setHolding(true);
+      }
       if (changes.updatedTeamIds.length > 0) {
         setUpdated(new Set(changes.updatedTeamIds));
         clearTimeout(highlightTimer.current);
@@ -83,6 +93,17 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
   const [paused, setPaused] = useState(false);
   const { snapshot, status, error, refresh } = useLiveSnapshot(initial, onChanges, paused);
   const { competition } = snapshot;
+
+  // Instantané du tableau, du fil et des écarts : le même que le podium, sauf pendant le vol d'un nouveau
+  // leader, où il garde l'ancien état jusqu'à l'arrivée (un temps à la fois : le spectacle, puis les données).
+  const [board, setBoard] = useState(initial);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setBoard(snapshot);
+      setHolding(false);
+    }, Math.max(0, holdUntil.current - Date.now()));
+    return () => clearTimeout(t);
+  }, [snapshot]);
 
   const toggleAnnouncements = (on: boolean) => {
     setPrefOverride(on);
@@ -151,7 +172,12 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
             </h2>
             <Confetti burst={celebration.burst} />
             <CelebrationBanner message={celebration.message} burst={celebration.burst} />
-            <Podium rows={snapshot.ranked} animate celebrate={celebration.burst} />
+            <Podium
+              rows={snapshot.ranked}
+              animate
+              celebrate={celebration.burst}
+              showGaps={!holding}
+            />
           </section>
         </div>
       </div>
@@ -166,24 +192,20 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
           <div className="section-head">
             <h2 id="tableau-titre">Toutes les équipes</h2>
             <p className="section-head__aside">
-              {snapshot.ranked.length} équipe{snapshot.ranked.length > 1 ? "s" : ""} classée{snapshot.ranked.length > 1 ? "s" : ""}
+              {board.ranked.length} équipe{board.ranked.length > 1 ? "s" : ""} classée{board.ranked.length > 1 ? "s" : ""}
               <span aria-hidden="true"> · </span>
-              {snapshot.challengeCount} défis
+              {board.challengeCount} défis
             </p>
           </div>
-          <LeaderboardTable
-            rows={snapshot.ranked}
-            challengeCount={snapshot.challengeCount}
-            updated={updated}
-          />
-          <WaitingTeams rows={snapshot.waiting} />
+          <LeaderboardTable rows={board.ranked} challengeCount={board.challengeCount} updated={updated} />
         </section>
         <aside aria-labelledby="fil-titre" className="board-side min-w-0">
           <div className="section-head">
               <h2 id="fil-titre">Fil d&apos;activité</h2>
-              {snapshot.feed.length > 0 && <p className="section-head__aside">Le plus récent en haut</p>}
+              {board.feed.length > 0 && <p className="section-head__aside">Le plus récent en haut</p>}
             </div>
-          <ActivityFeed items={snapshot.feed} limit={6} />
+          <ActivityFeed items={board.feed} limit={6} />
+          <WaitingTeams rows={board.waiting} />
         </aside>
       </div>
     </MotionConfig>

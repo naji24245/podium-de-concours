@@ -34,7 +34,7 @@ function Gap({ points, leader }: { points: number; leader: number }) {
  *    Seuls l'avatar et la couronne sont visibles en vol ; le nom et le score apparaissent à l'arrivée.
  *  - 2e et 3e : il se pose sans croiser le leader, puis réapparaît en fondu (CSS).
  */
-function PodiumTeam({ row, place, entering, leaderPoints }: { row: LiveRow; place: number; entering: boolean; leaderPoints: number }) {
+function PodiumTeam({ row, place, entering }: { row: LiveRow; place: number; entering: boolean }) {
   const [arrive] = useState(!entering && place > 0);
   const [lead] = useState(!entering && place === 0);
   return (
@@ -58,7 +58,6 @@ function PodiumTeam({ row, place, entering, leaderPoints }: { row: LiveRow; plac
           pts
         </span>
       </span>
-      {place > 0 && <Gap points={row.totalPoints} leader={leaderPoints} />}
     </motion.div>
   );
 }
@@ -73,7 +72,18 @@ function PodiumTeam({ row, place, entering, leaderPoints }: { row: LiveRow; plac
  *  - Nouveau leader (`celebrate` change) : la couronne retombe sur sa tête, un reflet balaie la marche d'or.
  *  - Les points montent depuis 0 au premier affichage, puis d'une valeur à l'autre.
  */
-export function Podium({ rows, animate, celebrate = 0 }: { rows: LiveRow[]; animate: boolean; celebrate?: number }) {
+export function Podium({
+  rows,
+  animate,
+  celebrate = 0,
+  showGaps = true,
+}: {
+  rows: LiveRow[];
+  animate: boolean;
+  celebrate?: number;
+  /** Faux pendant le vol d'un nouveau leader : les écarts réapparaissent (en fondu) à son arrivée. */
+  showGaps?: boolean;
+}) {
   const places = [0, 1, 2].map((i) => rows[i] ?? null);
   const leaderPoints = rows[0]?.totalPoints ?? 0;
   const [entering, setEntering] = useState(animate);
@@ -89,7 +99,7 @@ export function Podium({ rows, animate, celebrate = 0 }: { rows: LiveRow[]; anim
         {places.map((row, i) => (
           <li key={`place-${i}`} className={`podium__place--${i + 1}`}>
             {row ? (
-              <PodiumTeam key={row.teamId} row={row} place={i} entering={entering} leaderPoints={leaderPoints} />
+              <PodiumTeam key={row.teamId} row={row} place={i} entering={entering} />
             ) : (
               <div className="podium__team">
                 <span className="podium__ghost" aria-hidden="true" />
@@ -101,6 +111,8 @@ export function Podium({ rows, animate, celebrate = 0 }: { rows: LiveRow[]; anim
               <span className="plinth__rank" aria-hidden="true">
                 {row?.rank ?? i + 1}
               </span>
+              {/* Écart au 1er gravé sur la face de la marche : l'équipe est posée directement sur l'arête. */}
+              {i > 0 && row && showGaps && <Gap points={row.totalPoints} leader={leaderPoints} />}
               <span className="sr-only">
                 {ordinal(row?.rank ?? i + 1)} place, {MEDAL_SR[i]}
               </span>

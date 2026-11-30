@@ -1220,7 +1220,8 @@
     display: grid;
     justify-items: center;
     gap: 0.25rem;
-    padding: 0 0.1rem 0.75rem;
+    /* Posé sur l'arête éclairée de la marche (12 px de dessus en perspective + 6 px d'air). */
+    padding: 0 0.1rem 1.1rem;
     min-width: 0;
     width: 100%;
   }
@@ -1230,7 +1231,7 @@
   @media (min-width: 48rem) {
     .podium__team {
       gap: 0.25rem;
-      padding-bottom: 1.25rem;
+      padding-bottom: 1.2rem;
     }
     .podium__avatar {
       margin-bottom: 0.5rem;
@@ -1331,13 +1332,26 @@
     font-weight: 600;
     color: var(--stage-muted);
   }
-  /* Écart au leader : la course se lit sur le podium même. */
+  /* Écart au leader, gravé sur la face de la marche (encre de marche sur métal, ≥ 4,5:1). */
   .podium__gap {
-    margin-top: 0.15rem;
-    font-size: 0.8125rem;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
     line-height: 1.2;
-    color: var(--stage-muted);
+    color: var(--plinth-ink);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .podium__gap {
+      animation: fade-in 300ms ease both;
+    }
+  }
+  @media (min-width: 48rem) {
+    .podium__gap {
+      margin-top: 0.35rem;
+      font-size: 0.875rem;
+    }
   }
   .podium__empty {
     color: var(--stage-muted);
@@ -1370,9 +1384,9 @@
     font-size: 1rem;
   }
   .podium__place--1 .avatar--lg {
-    width: 3rem;
-    height: 3rem;
-    font-size: 1.2rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.4rem;
   }
   @media (min-width: 48rem) {
     .podium .avatar--lg {
@@ -1381,9 +1395,9 @@
       font-size: 1.5rem;
     }
     .podium__place--1 .avatar--lg {
-      width: 5.75rem;
-      height: 5.75rem;
-      font-size: 2.25rem;
+      width: 7rem;
+      height: 7rem;
+      font-size: 2.75rem;
     }
   }
 
@@ -2306,7 +2320,7 @@
     margin: 0 0 0.5rem;
     font-weight: 700;
   }
-  .board + .side-card {
+  .board-side .side-card {
     margin-top: 2rem;
   }
   .feed-more {
@@ -2520,13 +2534,15 @@
     padding: 0.55rem 0;
     border-top: 1px solid var(--line);
   }
+  /* Liste compacte : une ligne par équipe (avatar, nom, statut à droite). */
   .side-card__list > li {
-    min-height: 3.5rem;
+    min-height: 2.75rem;
+    padding-block: 0.4rem;
   }
   .side-card__list .avatar {
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: 1rem;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.8rem;
   }
 
   /* ---------- Fiche équipe : scène à la couleur de l'équipe ---------- */

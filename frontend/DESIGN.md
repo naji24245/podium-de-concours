@@ -107,3 +107,10 @@ Deux familles de récompenses, volontairement distinctes :
 | G4 | Suppression : définitive seulement si l'équipe n'a aucun point ni badge. Sinon l'interface explique pourquoi et propose le statut « Inactive ». La confirmation se fait dans un `<dialog>` modal natif, focus sur « Annuler ». Après la suppression, le focus va sur le message « Équipe … supprimée. » de `/admin`. | Le journal est append-only : une équipe avec historique ne peut pas être supprimée. Mettre le focus sur l'action sûre évite une suppression accidentelle. |
 | G5 | Validation côté serveur uniquement (`noValidate`). Le récapitulatif d'erreurs (`role="alert"`) contient des liens vers les champs, et le focus va au premier champ en erreur. Le message de succès (`role="status"`) reçoit le focus. | Les bulles natives du navigateur sont mal restituées et ne se mettent pas en forme. Un seul jeu de messages, en français, qui disent comment corriger. |
 | G6 | Les défis fermés restent dans les listes mais sont désactivés, avec la mention « fermé ». Le score maximal figure dans le libellé. | On voit tout, mais on ne peut pas soumettre une opération que la base refuserait. |
+
+### Classement, pistes finales (après le tour 7)
+
+- **Équipe posée sur l'arête de sa marche** : l'écart au 1er est gravé sur la face de la marche (encre de marche, gras), le bloc avatar, nom et score repose directement sur le dessus éclairé.
+- **Avatar du leader agrandi** : 7 rem sur ordinateur, 3,5 rem sur mobile, pour que la 1re place domine sans compter sur la seule hauteur de marche.
+- **Un temps à la fois** : quand un nouveau leader vole vers la 1re marche, le tableau, le fil, les écarts et « En attente » gardent l'ancien état pendant 900 ms, puis se mettent à jour à l'arrivée. Sans animation (prefers-reduced-motion), la mise à jour est immédiate.
+- **« En attente » dans la colonne latérale**, sous le fil, en liste compacte (une ligne par équipe, statut à droite) : les deux colonnes s'équilibrent.
