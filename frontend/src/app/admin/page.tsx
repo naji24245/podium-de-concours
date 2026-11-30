@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Gauge, LogIn, Pencil, Sparkles, Target, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { DeletedNotice } from "@/components/admin/DeletedNotice";
 import { PageStage } from "@/components/PageStage";
@@ -50,12 +51,45 @@ export default async function AdminPage({ searchParams }: Props) {
           title="Gestion des équipes"
           intro="Cet espace est réservé au jury et aux organisateurs. Connectez-vous pour enregistrer des scores et gérer les équipes."
         />
-        <div className="container mt-8">
-          <section aria-labelledby="connexion-titre" className="panel max-w-xl">
-            <h2 id="connexion-titre" className="mt-0">
+        <div className="container mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]">
+          <section aria-labelledby="connexion-titre" className="panel">
+            <h2 id="connexion-titre" className="panel__title">
+              <LogIn aria-hidden="true" focusable="false" />
               Connexion
             </h2>
             <LoginForm demoPassword={isDemoMode && !process.env.ADMIN_PASSWORD ? DEMO_PASSWORD : null} />
+          </section>
+          <section aria-labelledby="regie-titre" className="lg:pt-2">
+            <h2 id="regie-titre" className="mt-0">
+              Depuis la régie
+            </h2>
+            <ul className="feature-list">
+              <li>
+                <Target aria-hidden="true" focusable="false" />
+                <span>
+                  <strong>Enregistrer un score</strong> : seule l&apos;amélioration du meilleur score rapporte des points.
+                </span>
+              </li>
+              <li>
+                <Gauge aria-hidden="true" focusable="false" />
+                <span>
+                  <strong>Suivre la progression</strong> de chaque équipe sur chaque défi.
+                </span>
+              </li>
+              <li>
+                <Sparkles aria-hidden="true" focusable="false" />
+                <span>
+                  <strong>Attribuer un bonus ou une pénalité</strong>, avec une raison affichée dans le fil d&apos;activité.
+                </span>
+              </li>
+              <li>
+                <Users aria-hidden="true" focusable="false" />
+                <span>
+                  <strong>Gérer les équipes</strong> : ajout, couleur, statut, suppression si elles n&apos;ont pas de points.
+                </span>
+              </li>
+            </ul>
+            <p className="text-sm text-muted">Chaque opération est inscrite au journal des points, avec votre nom. Elle ne s&apos;efface pas : une erreur se corrige par une nouvelle opération.</p>
           </section>
         </div>
       </>
@@ -71,6 +105,7 @@ export default async function AdminPage({ searchParams }: Props) {
     .sort((a, b) => a.name.localeCompare(b.name, "fr"))
     .map((t) => ({ value: t.id, label: t.name }));
   const challenges = challengeOptions(data?.challenges ?? []);
+  const sortedTeams = [...(data?.teams ?? [])].sort((a, b) => a.name.localeCompare(b.name, "fr"));
   const totals = new Map((data?.leaderboard ?? []).map((r) => [r.teamId, r]));
 
   return (
@@ -105,21 +140,24 @@ export default async function AdminPage({ searchParams }: Props) {
         <p>Aucune compétition en cours : créez-en une dans Supabase.</p>
       ) : (
         <>
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-3">
+          <div className="mt-8 grid gap-6 lg:grid-cols-3">
             <section aria-labelledby="score-titre" className="panel">
-              <h2 id="score-titre" className="mt-0">
+              <h2 id="score-titre" className="panel__title">
+                <Target aria-hidden="true" focusable="false" />
                 Enregistrer un score
               </h2>
               <ScoreForm teams={activeTeams} challenges={challenges} initialKey={crypto.randomUUID()} />
             </section>
             <section aria-labelledby="progression-titre" className="panel">
-              <h2 id="progression-titre" className="mt-0">
+              <h2 id="progression-titre" className="panel__title">
+                <Gauge aria-hidden="true" focusable="false" />
                 Mettre à jour une progression
               </h2>
               <ProgressForm teams={activeTeams} challenges={challenges} initialKey={crypto.randomUUID()} />
             </section>
             <section aria-labelledby="ajustement-titre" className="panel">
-              <h2 id="ajustement-titre" className="mt-0">
+              <h2 id="ajustement-titre" className="panel__title">
+                <Sparkles aria-hidden="true" focusable="false" />
                 Bonus ou pénalité
               </h2>
               <AdjustmentForm teams={activeTeams} initialKey={crypto.randomUUID()} />
@@ -131,7 +169,25 @@ export default async function AdminPage({ searchParams }: Props) {
               <h2 id="equipes-titre" className="mt-0">
                 Équipes
               </h2>
-              <div className="table-scroll" role="region" aria-labelledby="equipes-caption" tabIndex={0}>
+              {/* Téléphone : liste compacte (même contenu que le tableau, qui est masqué). */}
+              <ul className="team-list sm:hidden">
+                {sortedTeams.map((t) => (
+                  <li key={t.id}>
+                    <TeamAvatar name={t.name} color={t.color} />
+                    <span className="min-w-0">
+                      <span className="block font-bold">{t.name}</span>
+                      <span className="text-sm text-muted">
+                        {TEAM_STATUS_LABEL[t.status]}, {formatNumber(totals.get(t.id)?.totalPoints ?? 0)} points
+                      </span>
+                    </span>
+                    <Link href={`/admin/equipes/${t.id}`} className="row-action">
+                      <Pencil aria-hidden="true" focusable="false" />
+                      Modifier<span className="sr-only"> l&apos;équipe {t.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="table-scroll hidden sm:block" role="region" aria-labelledby="equipes-caption" tabIndex={0}>
                 <table className="data-table">
                   <caption id="equipes-caption">
                     {data.teams.length} équipe{data.teams.length > 1 ? "s" : ""} inscrite{data.teams.length > 1 ? "s" : ""}
@@ -149,9 +205,7 @@ export default async function AdminPage({ searchParams }: Props) {
                     </tr>
                   </thead>
                   <tbody>
-                    {[...data.teams]
-                      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
-                      .map((t) => (
+                    {sortedTeams.map((t) => (
                         <tr key={t.id}>
                           <th scope="row">
                             <span className="team-cell">
@@ -164,7 +218,8 @@ export default async function AdminPage({ searchParams }: Props) {
                           </td>
                           <td className="num">{formatNumber(totals.get(t.id)?.totalPoints ?? 0)}</td>
                           <td>
-                            <Link href={`/admin/equipes/${t.id}`} className="inline-flex min-h-[44px] items-center">
+                            <Link href={`/admin/equipes/${t.id}`} className="row-action">
+                              <Pencil aria-hidden="true" focusable="false" />
                               Modifier<span className="sr-only"> l&apos;équipe {t.name}</span>
                             </Link>
                           </td>
@@ -175,7 +230,8 @@ export default async function AdminPage({ searchParams }: Props) {
               </div>
             </section>
             <section aria-labelledby="ajout-titre" className="panel self-start">
-              <h2 id="ajout-titre" className="mt-0">
+              <h2 id="ajout-titre" className="panel__title">
+                <UserPlus aria-hidden="true" focusable="false" />
                 Ajouter une équipe
               </h2>
               <TeamForm mode="create" competitionId={data.competition.id} />

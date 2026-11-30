@@ -155,6 +155,9 @@ export function createDemoStore(now = Date.now()): DemoStore {
     [9, (s) => s.updateProgress("demo:recent:t7-d3", T.t7, D.d3, "in_progress", 35, "Jury C")],
   ];
 
+  // DEMO_SCENARIO=debut : début de soirée, aucune opération jouée (états vides du classement).
+  if (process.env.DEMO_SCENARIO === "debut") return store;
+
   const start = now - 4 * 60 * MIN;
   ops.forEach((op, i) => {
     store.now = () => start + i * 4 * MIN;

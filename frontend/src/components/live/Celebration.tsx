@@ -14,13 +14,16 @@ const DURATION_MS = 1_800;
 function launchConfetti(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
+  // Le canevas couvre la scène du classement seulement : les confettis restent sur le plateau.
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = window.innerHeight * dpr;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
   ctx.scale(dpr, dpr);
   const pieces = Array.from({ length: 90 }, () => ({
-    x: window.innerWidth / 2 + (Math.random() - 0.5) * window.innerWidth * 0.5,
-    y: window.innerHeight * 0.35,
+    x: W / 2 + (Math.random() - 0.5) * W * 0.5,
+    y: H * 0.55,
     vx: (Math.random() - 0.5) * 9,
     vy: -6 - Math.random() * 8,
     size: 5 + Math.random() * 6,
@@ -32,7 +35,7 @@ function launchConfetti(canvas: HTMLCanvasElement) {
   let frame = 0;
   const draw = (t: number) => {
     const elapsed = t - start;
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.clearRect(0, 0, W, H);
     ctx.globalAlpha = Math.max(0, 1 - elapsed / DURATION_MS);
     for (const p of pieces) {
       p.vy += 0.35;
@@ -47,13 +50,14 @@ function launchConfetti(canvas: HTMLCanvasElement) {
       ctx.restore();
     }
     if (elapsed < DURATION_MS) frame = requestAnimationFrame(draw);
-    else ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    else ctx.clearRect(0, 0, W, H);
   };
   frame = requestAnimationFrame(draw);
   return () => cancelAnimationFrame(frame);
 }
 
-export function Celebration({ message, burst }: { message: string | null; burst: number }) {
+/** Confettis sur la scène (décoratifs, coupés avec prefers-reduced-motion). */
+export function Confetti({ burst }: { burst: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -62,14 +66,15 @@ export function Celebration({ message, burst }: { message: string | null; burst:
     return launchConfetti(canvasRef.current);
   }, [burst]);
 
+  return <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />;
+}
+
+/** Bandeau fin posé au-dessus du podium, sur une ligne : il ne masque jamais l'équipe qu'il annonce. */
+export function CelebrationBanner({ message }: { message: string | null }) {
+  if (!message) return null;
   return (
-    <>
-      <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />
-      {message && (
-        <p className="celebration m-0" aria-hidden="true">
-          {message}
-        </p>
-      )}
-    </>
+    <p className="celebration m-0" aria-hidden="true">
+      {message}
+    </p>
   );
 }

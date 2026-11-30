@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { GhostPodium } from "@/components/GhostPodium";
 
 export default function TeamNotFound() {
   return (
-    <div className="stage on-stage">
-      <div className="container stage__inner pb-14 sm:pb-20">
+    <div className="stage on-stage stage--fill">
+      <div className="container stage__inner">
         <span className="lost-number" aria-hidden="true">
           404
         </span>
@@ -13,6 +14,7 @@ export default function TeamNotFound() {
           Revenir au classement
         </Link>
       </div>
+      <GhostPodium />
     </div>
   );
 }

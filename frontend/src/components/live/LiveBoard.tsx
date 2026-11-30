@@ -2,14 +2,14 @@
 
 import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AchievementChips, AchievementRules } from "@/components/AchievementChips";
+import { AchievementRules } from "@/components/AchievementChips";
 import { achievementDef } from "@/lib/domain/achievements";
 import { formatDate, formatPoints, ordinal } from "@/lib/domain/format";
 import type { LiveSnapshot } from "@/lib/domain/snapshot";
 import { useAnnouncer } from "@/lib/live/useAnnouncer";
 import { useLiveSnapshot, type LiveChanges } from "@/lib/live/useLiveSnapshot";
 import { ActivityFeed } from "./ActivityFeed";
-import { Celebration } from "./Celebration";
+import { CelebrationBanner, Confetti } from "./Celebration";
 import { LeaderboardTable } from "./LeaderboardTable";
 import { LiveStatusBar } from "./LiveStatusBar";
 import { Podium } from "./Podium";
@@ -61,9 +61,9 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
         highlightTimer.current = setTimeout(() => setUpdated(new Set()), HIGHLIGHT_MS);
       }
       const podium = changes.newLeader
-        ? `Nouveau leader : ${changes.newLeader.name} !`
+        ? `Nouveau leader : ${changes.newLeader.name}\u202f!`
         : changes.enteredTop3[0]
-          ? `${changes.enteredTop3[0].name} monte sur le podium !`
+          ? `${changes.enteredTop3[0].name} monte sur le podium\u202f!`
           : null;
       if (podium) {
         setCelebration((c) => ({ message: podium, burst: c.burst + 1 }));
@@ -99,6 +99,7 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
     // (lignes qui glissent, équipes qui changent de marche) et garde les fondus.
     <MotionConfig reducedMotion="user">
       <div className="stage on-stage">
+        <Confetti burst={celebration.burst} />
         <div className="container stage__inner">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
@@ -139,6 +140,7 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
               Podium
             </h2>
             <Podium rows={snapshot.ranked} animate />
+            <CelebrationBanner message={celebration.message} />
           </section>
         </div>
       </div>
@@ -155,19 +157,21 @@ export function LiveBoard({ initial }: { initial: LiveSnapshot }) {
             rows={snapshot.ranked}
             challengeCount={snapshot.challengeCount}
             updated={updated}
-            extraColumn={{ header: "Exploits", cell: (row) => <AchievementChips ids={row.achievements} /> }}
           />
           <AchievementRules />
         </section>
         <aside aria-labelledby="fil-titre" className="min-w-0">
           <h2 id="fil-titre">Fil d&apos;activité</h2>
-          <p className="mt-0 text-sm text-muted">Les {snapshot.feed.length} derniers points attribués, du plus récent au plus ancien.</p>
+          {snapshot.feed.length > 0 && (
+            <p className="mt-0 text-sm text-muted">
+              {snapshot.feed.length > 1 ? `Les ${snapshot.feed.length} derniers points attribués` : "Le dernier point attribué"}, du plus récent au plus ancien.
+            </p>
+          )}
           <ActivityFeed items={snapshot.feed} columns />
         </aside>
 
         <WaitingTeams rows={snapshot.waiting} />
       </div>
-      <Celebration message={celebration.message} burst={celebration.burst} />
     </MotionConfig>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Crown } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, type CSSProperties } from "react";
@@ -133,7 +134,46 @@ export default async function TeamPage({ params }: Props) {
             <h2 id="progression-titre" className="mt-0">
               Progression par défi
             </h2>
-            <div className="table-scroll" role="region" aria-labelledby="progression-caption" tabIndex={0}>
+            {/* Téléphone : une carte par défi (même contenu que le tableau, qui est masqué). */}
+            <p className="text-sm text-muted sm:hidden">
+              {snapshot.challengeCount} défis, avancement global de {row.progressPercent}&nbsp;%
+            </p>
+            <ol className="challenge-cards sm:hidden">
+              {data.challenges.map((c) => {
+                const cell = cells.get(c.id);
+                const opensLater = Date.parse(c.opensAt) > now;
+                const closed = Date.parse(c.closesAt) < now;
+                return (
+                  <li key={c.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="challenge-cards__title">
+                        {c.position}. {c.title}
+                      </h3>
+                      <span className="whitespace-nowrap font-bold tnum">
+                        {formatNumber(cell?.bestScore ?? 0)}
+                        <span className="font-normal text-muted"> / {formatNumber(c.maxPoints)}</span>
+                      </span>
+                    </div>
+                    {c.description && <p className="m-0 text-sm text-muted">{c.description}</p>}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {opensLater ? (
+                        <span className="tag">Ouvre le {formatDate(c.opensAt)}</span>
+                      ) : (
+                        <span className={cell?.status === "completed" ? "tag tag--done" : "tag"}>
+                          {PROGRESS_STATUS_LABEL[cell?.status ?? "not_started"]}
+                        </span>
+                      )}
+                      {closed && <span className="tag">Fermé</span>}
+                      <span className="text-sm text-muted">
+                        {cell?.attempts ?? 0} tentative{(cell?.attempts ?? 0) > 1 ? "s" : ""}
+                      </span>
+                    </div>
+                    <ProgressMeter percent={cell?.percent ?? 0} label="Avancement" />
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="table-scroll hidden sm:block" role="region" aria-labelledby="progression-caption" tabIndex={0}>
               <table className="data-table">
                 <caption id="progression-caption">
                   {snapshot.challengeCount} défis, avancement global de {row.progressPercent}&nbsp;%
@@ -259,11 +299,20 @@ export default async function TeamPage({ params }: Props) {
             {members.length === 0 ? (
               <p>Aucun membre inscrit.</p>
             ) : (
-              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+              <ul className="members">
                 {members.map((m) => (
-                  <li key={m.id} className="tag !px-3 !py-1 !text-base">
-                    {m.displayName}
-                    {m.isCaptain && <strong> (capitaine)</strong>}
+                  <li key={m.id}>
+                    <span className="members__initial" aria-hidden="true">
+                      {m.displayName.slice(0, 1)}
+                    </span>
+                    <span>
+                      {m.displayName}
+                      {m.isCaptain && (
+                        <span className="members__captain">
+                          <Crown aria-hidden="true" focusable="false" /> capitaine
+                        </span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>

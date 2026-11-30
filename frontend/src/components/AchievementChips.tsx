@@ -9,24 +9,23 @@ export function AchievementIcon({ id }: { id: AchievementId }) {
   return <Icon aria-hidden="true" focusable="false" strokeWidth={2.2} width="100%" height="100%" />;
 }
 
-export function AchievementChips({ ids }: { ids: AchievementId[] }) {
-  if (ids.length === 0) {
-    return (
-      <span className="text-muted">
-        <span aria-hidden="true">—</span>
-        <span className="sr-only">Aucun exploit</span>
-      </span>
-    );
-  }
+/** Exploits en pictogrammes à côté du nom (tableau). Le nom de chaque exploit est lu, et affiché au survol ;
+ *  la légende « Comment débloquer les exploits ? » associe chaque pictogramme à son nom. */
+export function AchievementIcons({ ids }: { ids: AchievementId[] }) {
+  if (ids.length === 0) return null;
   return (
-    <ul className="chips">
-      {ids.map((id) => (
-        <li key={id} className="chip">
+    <span className="achievement-icons">
+      <span className="sr-only">, exploits : </span>
+      {ids.map((id, i) => (
+        <span key={id} className="achievement-icon" title={achievementDef(id).name}>
           <AchievementIcon id={id} />
-          {achievementDef(id).name}
-        </li>
+          <span className="sr-only">
+            {achievementDef(id).name}
+            {i < ids.length - 1 ? ", " : ""}
+          </span>
+        </span>
       ))}
-    </ul>
+    </span>
   );
 }
 

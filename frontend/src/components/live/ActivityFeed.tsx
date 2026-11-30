@@ -1,3 +1,4 @@
+import { Radio } from "lucide-react";
 import Link from "next/link";
 import { formatPoints, formatTime } from "@/lib/domain/format";
 import type { FeedItem } from "@/lib/domain/snapshot";
@@ -19,7 +20,16 @@ export function describeEvent(e: FeedItem): string {
 
 /** Fil d'activité. Pas de région live ici : les changements importants sont annoncés ailleurs, une seule fois. */
 export function ActivityFeed({ items, showTeam = true, columns = false }: { items: FeedItem[]; showTeam?: boolean; columns?: boolean }) {
-  if (items.length === 0) return <p className="text-muted">Aucun point attribué pour le moment.</p>;
+  if (items.length === 0)
+    return (
+      <div className="empty-card">
+        <Radio className="empty-card__icon" aria-hidden="true" focusable="false" />
+        <div>
+          <p className="empty-card__title">Aucun point attribué pour le moment</p>
+          <p className="m-0 text-muted">Chaque score, badge, bonus ou pénalité s&apos;affichera ici, le plus récent en haut.</p>
+        </div>
+      </div>
+    );
   return (
     <ol className={`feed${columns ? " feed--columns" : ""}`}>
       {items.map((e) => (

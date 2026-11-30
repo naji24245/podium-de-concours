@@ -45,7 +45,7 @@ Elles sont toutes décrites dans [`frontend/.env.example`](frontend/.env.example
 | `COMPETITION_SLUG` | serveur | Facultatif : la compétition affichée sur `/`. Par défaut, celle qui est en cours. |
 | `NEXT_PUBLIC_ACCESSIBILITY_CONTACT` | navigateur | Adresse de contact de la déclaration d'accessibilité. |
 
-**Mode démo.** Sans clés Supabase, l'application tourne sur des données en mémoire reprises de `backend/supabase/seed.sql`. Elles suivent les mêmes règles que la base. Une simulation de jurys ajoute un score toutes les 20 à 45 s, et `DEMO_SIMULATION=0` la coupe. Un bandeau « Mode démo » est affiché.
+**Mode démo.** Sans clés Supabase, l'application tourne sur des données en mémoire reprises de `backend/supabase/seed.sql`. Elles suivent les mêmes règles que la base. Une simulation de jurys ajoute un score toutes les 20 à 45 s, et `DEMO_SIMULATION=0` la coupe. `DEMO_SCENARIO=debut` démarre sur une soirée vierge (aucun point), pour voir les états vides. Un bandeau « Mode démo » est affiché.
 
 ### Commandes
 

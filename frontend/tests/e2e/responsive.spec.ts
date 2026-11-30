@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { TEAM_ID } from "./helpers";
+import { login, TEAM_ID } from "./helpers";
 
 const PATHS = ["/", `/equipes/${TEAM_ID}`, "/admin", "/accessibilite"];
 
@@ -7,6 +7,15 @@ test.describe("affichage étroit (320 px, équivalent d'un zoom à 400 % sur 1 2
   test.use({ viewport: { width: 320, height: 640 } });
   for (const path of PATHS) {
     test(`${path} : pas de défilement horizontal de la page`, async ({ page }) => {
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+  // Régie connectée : formulaires et liste des équipes (un long libellé d'option a déjà élargi la page).
+  for (const path of ["/admin", `/admin/equipes/${TEAM_ID}`]) {
+    test(`${path} connecté : pas de défilement horizontal de la page`, async ({ page }) => {
+      await login(page);
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);

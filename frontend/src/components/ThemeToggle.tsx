@@ -7,6 +7,17 @@ type Theme = "light" | "dark";
 const KEY = "podium-theme";
 const listeners = new Set<() => void>();
 
+/** Choix mémorisé. Le script du <head> l'applique avant l'affichage ; on le réapplique au montage,
+ *  car React recrée <html> sans data-theme quand une page part en erreur côté serveur. */
+function storedTheme(): Theme | null {
+  try {
+    const t = localStorage.getItem(KEY);
+    return t === "light" || t === "dark" ? t : null;
+  } catch {
+    return null;
+  }
+}
+
 function effectiveTheme(): Theme {
   const forced = document.documentElement.dataset.theme;
   if (forced === "light" || forced === "dark") return forced;
@@ -14,6 +25,11 @@ function effectiveTheme(): Theme {
 }
 
 function subscribe(cb: () => void) {
+  const stored = storedTheme();
+  if (stored && document.documentElement.dataset.theme !== stored) {
+    document.documentElement.dataset.theme = stored;
+    queueMicrotask(cb);
+  }
   listeners.add(cb);
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   mq.addEventListener("change", cb);
@@ -41,12 +57,13 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn btn--ghost"
+      className="btn btn--ghost theme-toggle"
       aria-pressed={theme === null ? undefined : theme === "dark"}
       onClick={toggle}
     >
       <Moon aria-hidden="true" focusable="false" />
-      Thème sombre
+      {/* Sur téléphone, l'icône seule ; le nom reste « Thème sombre » pour tous. */}
+      <span className="theme-toggle__label">Thème sombre</span>
     </button>
   );
 }

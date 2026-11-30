@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Classement" },
-  { href: "/admin", label: "Gestion des équipes" },
+  // Sur téléphone, seul « Gestion » est visible : le nom accessible commence par ce mot (WCAG 2.5.3).
+  { href: "/admin", label: "Gestion", rest: "\u00a0des équipes" },
   { href: "/accessibilite", label: "Accessibilité" },
 ];
 
@@ -19,6 +20,7 @@ export function SiteNav() {
           <li key={l.href}>
             <Link href={l.href} aria-current={current(l.href) ? "page" : undefined}>
               {l.label}
+              {l.rest && <span className="nav__rest">{l.rest}</span>}
             </Link>
           </li>
         ))}

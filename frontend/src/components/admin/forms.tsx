@@ -66,7 +66,7 @@ export function LoginForm({ demoPassword }: { demoPassword: string | null }) {
           required
           hint={demoPassword ? `Mode démo : le mot de passe est « ${demoPassword} ».` : undefined}
         />
-        <div>
+        <div className="form-actions">
           <SubmitButton pendingLabel="Connexion…">Se connecter</SubmitButton>
         </div>
       </form>
@@ -87,7 +87,7 @@ export function TeamForm({
   const formId = mode === "create" ? "nouvelle-equipe" : "modifier-equipe";
   return (
     <FormProvider formId={formId} state={state}>
-      <form key={state.submission} ref={formRef} action={formAction} noValidate className="grid gap-4">
+      <form key={state.submission} ref={formRef} action={formAction} noValidate className="form-stack">
         <FormFeedback feedbackRef={feedbackRef} labels={{ name: "Nom", color: "Couleur", status: "Statut" }} />
         {competitionId && <input type="hidden" name="competitionId" value={competitionId} />}
         {team && <input type="hidden" name="teamId" value={team.id} />}
@@ -100,7 +100,7 @@ export function TeamForm({
           hint="Fond de l'avatar en initiales. Le texte s'adapte pour rester lisible."
         />
         <RadioGroup name="status" legend="Statut" options={TEAM_STATUS_OPTIONS} defaultValue={team?.status ?? "active"} />
-        <div>
+        <div className="form-actions">
           <SubmitButton pendingLabel="Enregistrement…">{mode === "create" ? "Ajouter l'équipe" : "Enregistrer les modifications"}</SubmitButton>
         </div>
       </form>
@@ -112,7 +112,7 @@ export function ScoreForm({ teams, challenges, initialKey }: { teams: Option[]; 
   const { state, formAction, formRef, feedbackRef } = useAdminForm(scoreAction);
   return (
     <FormProvider formId="score" state={state}>
-      <form key={state.submission} ref={formRef} action={formAction} noValidate className="grid gap-4">
+      <form key={state.submission} ref={formRef} action={formAction} noValidate className="form-stack">
         <FormFeedback feedbackRef={feedbackRef} labels={{ teamId: "Équipe", challengeId: "Défi", score: "Score" }} />
         <IdempotencyKey initialKey={initialKey} />
         <SelectField name="teamId" label="Équipe" options={teams} placeholder="Choisir une équipe" required />
@@ -126,7 +126,7 @@ export function ScoreForm({ teams, challenges, initialKey }: { teams: Option[]; 
           hint="Seule l'amélioration du meilleur score de l'équipe rapporte des points."
           required
         />
-        <div>
+        <div className="form-actions">
           <SubmitButton pendingLabel="Enregistrement…">Enregistrer le score</SubmitButton>
         </div>
       </form>
@@ -138,7 +138,7 @@ export function ProgressForm({ teams, challenges, initialKey }: { teams: Option[
   const { state, formAction, formRef, feedbackRef } = useAdminForm(progressAction);
   return (
     <FormProvider formId="progression" state={state}>
-      <form key={state.submission} ref={formRef} action={formAction} noValidate className="grid gap-4">
+      <form key={state.submission} ref={formRef} action={formAction} noValidate className="form-stack">
         <FormFeedback
           feedbackRef={feedbackRef}
           labels={{ teamId: "Équipe", challengeId: "Défi", status: "Statut", percent: "Pourcentage" }}
@@ -165,7 +165,7 @@ export function ProgressForm({ teams, challenges, initialKey }: { teams: Option[
           max={100}
           hint="Utilisé seulement pour « En cours » (Terminé = 100, Pas commencé = 0). Ne change pas les points."
         />
-        <div>
+        <div className="form-actions">
           <SubmitButton pendingLabel="Enregistrement…">Enregistrer la progression</SubmitButton>
         </div>
       </form>
@@ -177,7 +177,7 @@ export function AdjustmentForm({ teams, initialKey }: { teams: Option[]; initial
   const { state, formAction, formRef, feedbackRef } = useAdminForm(adjustmentAction);
   return (
     <FormProvider formId="ajustement" state={state}>
-      <form key={state.submission} ref={formRef} action={formAction} noValidate className="grid gap-4">
+      <form key={state.submission} ref={formRef} action={formAction} noValidate className="form-stack">
         <FormFeedback feedbackRef={feedbackRef} labels={{ teamId: "Équipe", kind: "Type", points: "Points", reason: "Raison" }} />
         <IdempotencyKey initialKey={initialKey} />
         <SelectField name="teamId" label="Équipe" options={teams} placeholder="Choisir une équipe" required />
@@ -192,7 +192,7 @@ export function AdjustmentForm({ teams, initialKey }: { teams: Option[]; initial
         />
         <TextField name="points" label="Nombre de points" type="number" inputMode="numeric" min={1} required />
         <TextField name="reason" label="Raison" hint="Visible publiquement dans le fil d'activité." maxLength={200} required />
-        <div>
+        <div className="form-actions">
           <SubmitButton pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
         </div>
       </form>

@@ -30,7 +30,9 @@ export function Podium({ rows, animate }: { rows: LiveRow[]; animate: boolean })
           {row ? (
             <motion.div layoutId={`podium-${row.teamId}`} transition={SWAP} className="podium__team">
               {i === 0 && <Crown className="podium__crown" aria-hidden="true" focusable="false" strokeWidth={2.2} />}
-              <TeamAvatar name={row.name} color={row.color} size="lg" />
+              <span className="podium__avatar">
+                <TeamAvatar name={row.name} color={row.color} size="lg" />
+              </span>
               <Link href={`/equipes/${row.teamId}`} className="podium__name">
                 {row.name}
               </Link>
@@ -44,7 +46,8 @@ export function Podium({ rows, animate }: { rows: LiveRow[]; animate: boolean })
             </motion.div>
           ) : (
             <div className="podium__team">
-              <p className="podium__empty m-0">Place libre</p>
+              <span className="podium__ghost" aria-hidden="true" />
+              <p className="podium__empty m-0">Place à prendre</p>
             </div>
           )}
           <div className="plinth">

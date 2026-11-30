@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { PageStage } from "@/components/PageStage";
 import { accessibilityContact } from "@/lib/env";
@@ -9,7 +10,30 @@ export default function AccessibilityPage() {
   return (
     <>
       <PageStage title={<>Déclaration d&apos;accessibilité</>} intro="Ce que fait le site pour être utilisable par toutes et tous, ses limites connues et comment nous joindre." />
-      <article className="container mt-8">
+      <div className="container mt-8 a11y-layout">
+      <nav aria-label="Sommaire" className="toc">
+        <p className="toc__title" aria-hidden="true">
+          Sur cette page
+        </p>
+        <ol>
+          <li>
+            <a href="#conformite">État de conformité</a>
+          </li>
+          <li>
+            <a href="#mesures">Mesures prises</a>
+          </li>
+          <li>
+            <a href="#limites">Limites connues</a>
+          </li>
+          <li>
+            <a href="#tests">Comment nous avons testé</a>
+          </li>
+          <li>
+            <a href="#signaler">Signaler un problème</a>
+          </li>
+        </ol>
+      </nav>
+      <article className="prose-a11y">
       <p>
         L&apos;équipe du Podium de concours s&apos;engage à rendre son service accessible à toutes et à tous,
         conformément aux Règles pour l&apos;accessibilité des contenus web (<span lang="en">WCAG</span>) 2.2, niveau AA, et
@@ -17,7 +41,14 @@ export default function AccessibilityPage() {
       </p>
       <p>Cette déclaration s&apos;applique à l&apos;ensemble du site : classement en direct, fiches d&apos;équipe et gestion des équipes.</p>
 
-      <h2>État de conformité</h2>
+      <h2 id="conformite">État de conformité</h2>
+      <div className="status-card">
+        <ShieldCheck className="status-card__icon" aria-hidden="true" focusable="false" />
+        <div>
+          <p className="status-card__value">Partiellement conforme</p>
+          <p className="m-0 text-sm text-muted">WCAG 2.2 niveau AA et RGAA 4.1, déclaration du 29 novembre 2026</p>
+        </div>
+      </div>
       <p>
         Le site est <strong>partiellement conforme</strong> aux WCAG 2.2 niveau AA. Aucune page ne présente d&apos;erreur
         aux tests automatisés et les tests manuels n&apos;ont pas relevé de blocage. En revanche, aucun audit complet n&apos;a
@@ -25,7 +56,7 @@ export default function AccessibilityPage() {
         conforme ».
       </p>
 
-      <h2>Mesures prises</h2>
+      <h2 id="mesures">Mesures prises</h2>
       <h3>Structure et navigation</h3>
       <ul>
         <li>
@@ -85,7 +116,7 @@ export default function AccessibilityPage() {
         <li>Pas de limite de temps pour remplir un formulaire. La session d&apos;administration dure 8 heures.</li>
       </ul>
 
-      <h2>Limites connues</h2>
+      <h2 id="limites">Limites connues</h2>
       <ul>
         <li>
           Sur petit écran, les tableaux défilent horizontalement : la zone de défilement est atteignable au clavier et
@@ -102,7 +133,7 @@ export default function AccessibilityPage() {
         <li>Pas encore de test complet avec les lecteurs d&apos;écran NVDA, JAWS et VoiceOver.</li>
       </ul>
 
-      <h2>Comment nous avons testé</h2>
+      <h2 id="tests">Comment nous avons testé</h2>
       <ul>
         <li>
           Tests automatisés axe-core (règles WCAG 2.0, 2.1 et 2.2, niveaux A et AA) sur chaque page, dans Chromium,
@@ -112,7 +143,7 @@ export default function AccessibilityPage() {
         <li>Vérification de l&apos;arbre d&apos;accessibilité exposé par le navigateur.</li>
       </ul>
 
-      <h2>Signaler un problème</h2>
+      <h2 id="signaler">Signaler un problème</h2>
       <p>
         Si vous ne pouvez pas accéder à un contenu ou à une fonctionnalité, écrivez-nous à{" "}
         <a href={`mailto:${accessibilityContact}`}>{accessibilityContact}</a>. Nous vous proposerons une alternative et
@@ -128,6 +159,7 @@ export default function AccessibilityPage() {
         <Link href="/">Revenir au classement</Link>
       </p>
       </article>
+      </div>
     </>
   );
 }
